@@ -41,6 +41,7 @@ export default function SubscriptionScreen({
   onSubscribe,
   subscribeLoading,
   onManageSubscription,
+  onPreviewCancelSurvey,
   storeSubscriptionLabel = 'Google Play',
   onRestorePurchases,
   onOpenPrivacy,
@@ -230,6 +231,15 @@ export default function SubscriptionScreen({
             <Text style={downgradeHint ? styles.pwdDowngradeHint : styles.pwdFooterHint}>
               {downgradeHint || 'You can cancel anytime.'}
             </Text>
+            {__DEV__ && onPreviewCancelSurvey ? (
+              <PressScale
+                onPress={onPreviewCancelSurvey}
+                style={styles.pwdManageLink}
+                hitSlop={{ top: 6, bottom: 6, left: 16, right: 16 }}
+              >
+                <Text style={styles.pwdManageLinkText}>Preview cancel survey</Text>
+              </PressScale>
+            ) : null}
           </View>
         ) : (
           <View style={styles.pwdFooterActionSlot}>
