@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
 
   const API = '';
@@ -985,6 +985,42 @@
     }
   }
 
+  async function saveAppVersionGates() {
+    const latestInput = document.getElementById('sys-latest-input');
+    const minRequiredInput = document.getElementById('sys-min-required-input');
+    const minCatalogInput = document.getElementById('sys-min-catalog-input');
+    const storeInput = document.getElementById('sys-store-input');
+    try {
+      const d = await apiFetch('/api/admin?resource=runtime&action=save-app-version', {
+        method: 'POST',
+        body: JSON.stringify({
+          latestAppVersion: latestInput ? latestInput.value : '',
+          minRequiredAppVersion: minRequiredInput ? minRequiredInput.value : '',
+          minAppVersion: minCatalogInput ? minCatalogInput.value : '',
+          storeUrl: storeInput ? storeInput.value : '',
+        }),
+      });
+      alert(d.message || (d.ok ? 'Saved' : d.error || 'Failed'));
+      if (d.ok) loadSystem();
+    } catch (e) {
+      alert('Save failed');
+    }
+  }
+
+  async function resetAppVersionGates() {
+    if (!confirm('Clear admin overrides and use Vercel env defaults?')) return;
+    try {
+      const d = await apiFetch('/api/admin?resource=runtime&action=clear-app-version', {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'Reset app version gates to env defaults' }),
+      });
+      alert(d.message || (d.ok ? 'Reset' : d.error || 'Failed'));
+      if (d.ok) loadSystem();
+    } catch (e) {
+      alert('Reset failed');
+    }
+  }
+
   function renderSystem(d) {
     const dep = d.deployment || {};
     const closed = d.closedTest || {};
@@ -1009,17 +1045,31 @@
     }
     setText('sys-closed-total', closed.enabled ? String(closed.totalQuota) : '0 (paywall)');
     setText('sys-closed-daily', closed.enabled ? String(closed.dailyQuota) : '—');
-    setGateInput('sys-latest', ver.latestAppVersion);
-    setGateInput('sys-min-required', ver.minRequiredAppVersion);
-    setGateInput('sys-min-catalog', ver.minAppVersion);
-    setGateInput('sys-store', ver.storeUrl);
-    const versionNote = document.getElementById('sys-version-note');
-    if (versionNote && !versionNote.dataset.dirty) {
-      versionNote.textContent =
-        ver.source === 'saved'
-          ? 'Saved from this page. A blank version turns that gate off, even if Vercel still has a value. Phones pick this up within a minute.'
-          : 'Still using this deployment’s environment. Save to override it. A blank version turns that gate off.';
+    const latestInput = document.getElementById('sys-latest-input');
+    const minRequiredInput = document.getElementById('sys-min-required-input');
+    const minCatalogInput = document.getElementById('sys-min-catalog-input');
+    const storeInput = document.getElementById('sys-store-input');
+    if (latestInput) latestInput.value = ver.latestAppVersion || '';
+    if (minRequiredInput) minRequiredInput.value = ver.minRequiredAppVersion || '';
+    if (minCatalogInput) minCatalogInput.value = ver.minAppVersion || '';
+    if (storeInput) storeInput.value = ver.storeUrl || '';
+    const versionBadge = document.getElementById('sys-version-badge');
+    if (versionBadge) {
+      const fromAdmin = ver.source === 'admin';
+      versionBadge.textContent = fromAdmin ? 'Admin' : 'Env';
+      versionBadge.className = 'badge ' + (fromAdmin ? 'badge-indigo' : 'badge-gray');
     }
+    const env = ver.envFallback || {};
+    const metaBits = [];
+    if (ver.updatedAt) metaBits.push('Updated ' + String(ver.updatedAt).replace('T', ' ').slice(0, 19) + ' UTC');
+    if (ver.updatedBy) metaBits.push('by ' + String(ver.updatedBy).slice(0, 8));
+    metaBits.push(
+      'Env fallback: latest ' +
+        (env.latestAppVersion || 'Off') +
+        ', force ' +
+        (env.minRequiredAppVersion || 'Off'),
+    );
+    setText('sys-version-meta', metaBits.join(' · '));
     setText('sys-cap', fmtMoney(spend.capUsd, 2));
     setText('sys-today', fmtMoney(spend.todayCostUsd, 2));
     setText('sys-pause', spend.paused ? (spend.pauseReason || 'Paused') : 'Running');
@@ -1027,47 +1077,6 @@
     if (pauseBadge) {
       pauseBadge.textContent = spend.paused ? 'Paused' : 'Running';
       pauseBadge.className = 'badge ' + (spend.paused ? 'badge-red' : 'badge-green');
-    }
-  }
-
-  function setGateInput(id, value) {
-    const el = document.getElementById(id);
-    if (!el || document.activeElement === el) return;
-    el.value = value || '';
-  }
-
-  async function saveVersionGates(e) {
-    if (e) e.preventDefault();
-    const note = document.getElementById('sys-version-note');
-    const btn = document.getElementById('sys-version-save');
-    if (btn) btn.disabled = true;
-    try {
-      const d = await apiFetch('/api/admin?resource=app-version', {
-        method: 'POST',
-        body: JSON.stringify({
-          latestAppVersion: document.getElementById('sys-latest').value,
-          minRequiredAppVersion: document.getElementById('sys-min-required').value,
-          minAppVersion: document.getElementById('sys-min-catalog').value,
-          storeUrl: document.getElementById('sys-store').value,
-        }),
-      });
-      if (!d.ok) {
-        if (note) note.textContent = d.message || d.error || 'Could not save version gates.';
-        return;
-      }
-      if (note) delete note.dataset.dirty;
-      if (lastRuntime) {
-        lastRuntime.appVersion = d.appVersion;
-        renderSystem(lastRuntime);
-      } else {
-        loadSystem();
-      }
-      setRefreshed();
-    } catch (err) {
-      if (note) note.textContent = 'Could not save version gates.';
-      console.error(err);
-    } finally {
-      if (btn) btn.disabled = false;
     }
   }
 
@@ -1809,17 +1818,6 @@
     if (item) showPage(item.dataset.page);
   });
 
-  const versionForm = document.getElementById('sys-version-form');
-  if (versionForm) {
-    versionForm.addEventListener('submit', saveVersionGates);
-    versionForm.addEventListener('input', function () {
-      const note = document.getElementById('sys-version-note');
-      if (note) note.dataset.dirty = '1';
-    });
-  }
-  const versionSave = document.getElementById('sys-version-save');
-  if (versionSave) versionSave.addEventListener('click', saveVersionGates);
-
   document.getElementById('logout-btn').addEventListener('click', logout);
   document.getElementById('close-panel-btn').addEventListener('click', closePanel);
   document.getElementById('panel-backdrop').addEventListener('click', closePanel);
@@ -1865,6 +1863,11 @@
   });
   document.getElementById('sec-type').addEventListener('change', loadSecurity);
   document.getElementById('sec-success').addEventListener('change', loadSecurity);
+
+  const versionSaveBtn = document.getElementById('sys-version-save');
+  if (versionSaveBtn) versionSaveBtn.addEventListener('click', saveAppVersionGates);
+  const versionResetBtn = document.getElementById('sys-version-reset');
+  if (versionResetBtn) versionResetBtn.addEventListener('click', resetAppVersionGates);
 
   document.body.addEventListener('click', function (e) {
     const refresh = e.target.closest('[data-refresh]');

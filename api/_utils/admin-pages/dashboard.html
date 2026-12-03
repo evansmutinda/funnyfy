@@ -761,23 +761,35 @@
           <div class="card">
             <div class="card-head">
               <h3>App version gates</h3>
-              <button class="btn btn-ghost btn-sm" type="button" id="sys-version-save">Save</button>
+              <span id="sys-version-badge" class="badge badge-gray">—</span>
             </div>
-            <form class="gate-form" id="sys-version-form">
-              <label>Latest (soft nudge)
-                <input id="sys-latest" type="text" inputmode="decimal" placeholder="1.2.0" autocomplete="off">
+            <div class="card-note" style="margin-bottom:12px">
+              Set <strong>Latest</strong> only after the build is live on Play. Blank = Off. Admin values override Vercel env.
+            </div>
+            <div class="controls" style="margin-bottom:10px; flex-direction:column; align-items:stretch; gap:10px;">
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted);">
+                Latest (soft nudge)
+                <input type="text" id="sys-latest-input" placeholder="e.g. 1.3.26+401" style="width:100%">
               </label>
-              <label>Minimum required (blocking)
-                <input id="sys-min-required" type="text" inputmode="decimal" placeholder="Blank = off" autocomplete="off">
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted);">
+                Minimum required (blocking)
+                <input type="text" id="sys-min-required-input" placeholder="Blank = Off" style="width:100%">
               </label>
-              <label>Catalog minimum
-                <input id="sys-min-catalog" type="text" inputmode="decimal" placeholder="Blank = off" autocomplete="off">
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted);">
+                Catalog minimum
+                <input type="text" id="sys-min-catalog-input" placeholder="Blank = Off" style="width:100%">
               </label>
-              <label>Store URL
-                <input id="sys-store" type="url" placeholder="https://play.google.com/…" autocomplete="off">
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted);">
+                Store URL
+                <input type="text" id="sys-store-input" placeholder="https://play.google.com/…" style="width:100%">
               </label>
-            </form>
-            <div class="card-note" id="sys-version-note">Blank version turns that gate off, including when Vercel still has a value. Blank store URL keeps the deployment default. Phones pick this up within a minute.</div>
+            </div>
+            <div class="controls" style="margin-bottom:8px;">
+              <button class="btn btn-primary btn-sm" type="button" id="sys-version-save">Save</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="sys-version-reset">Use env defaults</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-refresh="system">Refresh</button>
+            </div>
+            <div class="card-note" id="sys-version-meta">—</div>
           </div>
           <div class="card">
             <div class="card-head">

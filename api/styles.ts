@@ -4,6 +4,7 @@ import { STYLE_CATEGORIES } from './_utils/style-catalog';
 import {
   buildAppConfigPayload,
   filterStylesForClientVersion,
+  getAppVersionConfig,
   resolveClientAppVersion,
   resolveClientAppVersionCode,
 } from './_utils/app-version';
@@ -52,7 +53,8 @@ export default async function handler(
     req.headers['x-app-version'],
     req.query.appVersion,
   );
-  const appConfig = buildAppConfigPayload(clientVersion, clientCode);
+  const versionConfig = await getAppVersionConfig();
+  const appConfig = buildAppConfigPayload(clientVersion, clientCode, versionConfig);
 
   // Lightweight config-only response (also served via /api/app-config rewrite).
   if (wantsAppConfigOnly(req)) {
@@ -69,7 +71,11 @@ export default async function handler(
     });
   }
 
-  const styles = filterStylesForClientVersion(getEnabledStyles(), clientVersion);
+  const styles = filterStylesForClientVersion(
+    getEnabledStyles(),
+    clientVersion,
+    versionConfig,
+  );
 
   // Public catalog — safe to cache at Vercel edge (no auth / user data).
   // Vary on app version so filtered catalogs aren't mixed across clients.

@@ -1442,6 +1442,145 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  dialogConfirmButtonDisabled: {
+    opacity: 0.4,
+  },
+
+  cancelReasonBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(8, 10, 16, 0.62)',
+  },
+
+  cancelReasonDismiss: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+
+  cancelReasonSheet: {
+    backgroundColor: '#151B28',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderWidth: 1,
+    borderColor: DARK_BORDER,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    zIndex: 1,
+    maxHeight: '88%',
+  },
+
+  cancelReasonHandle: {
+    alignSelf: 'center',
+    width: 36,
+    height: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    marginBottom: 16,
+  },
+
+  cancelReasonTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: PAPER,
+    letterSpacing: -0.4,
+    marginBottom: 6,
+  },
+
+  cancelReasonMessage: {
+    fontSize: 15,
+    fontWeight: '400',
+    color: DARK_MUTED,
+    lineHeight: 21,
+    marginBottom: 16,
+  },
+
+  cancelReasonScroll: {
+    flexGrow: 0,
+    maxHeight: 340,
+  },
+
+  cancelReasonRow: {
+    minHeight: 52,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: 14,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+
+  cancelReasonRowOn: {
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.28)',
+  },
+
+  cancelReasonRowPressed: {
+    opacity: 0.72,
+  },
+
+  cancelReasonRowLabel: {
+    flex: 1,
+    color: PAPER,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+
+  cancelReasonMark: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  cancelReasonMarkOn: {
+    backgroundColor: PAPER,
+    borderColor: PAPER,
+  },
+
+  cancelReasonInput: {
+    minHeight: 76,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: PAPER,
+    fontSize: 15,
+    textAlignVertical: 'top',
+    marginTop: 6,
+    marginBottom: 8,
+  },
+
+  cancelReasonContinue: {
+    marginTop: 8,
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: PAPER,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  cancelReasonSkip: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+  },
+
+  cancelReasonSkipText: {
+    color: PAPER,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+
   
     dialogConfirmDestructive: {
     backgroundColor: '#EF4444',

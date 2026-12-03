@@ -44,6 +44,7 @@ import InfoScreen from './screens/InfoScreen';
 import StyleScreen from './screens/StyleScreen';
 import AppSplash from './components/AppSplash';
 import ConfirmDialog from './components/ConfirmDialog';
+import CancelReasonSheet from './components/CancelReasonSheet';
 import UploadScreen from './screens/UploadScreen';
 import PhotoReviewScreen from './screens/PhotoReviewScreen';
 import SubscriptionScreen from './screens/SubscriptionScreen';
@@ -182,6 +183,7 @@ function AppContent() {
   const [stylesLoading, setStylesLoading] = useState(true);
   const [updatePrompt, setUpdatePrompt] = useState(null);
   const [subscribeLoading, setSubscribeLoading] = useState(false);
+  const [cancelReasonVisible, setCancelReasonVisible] = useState(false);
   const [hasRcKey, setHasRcKey] = useState(false);
   const [subscriptionInfo, setSubscriptionInfo] = useState(null);
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
@@ -1381,7 +1383,7 @@ function AppContent() {
     }
   };
 
-  const handleManageSubscription = async () => {
+  const openStoreSubscription = async () => {
     const storeName = getStoreSubscriptionLabel();
     setSubscribeLoading(true);
     try {
@@ -1402,6 +1404,37 @@ function AppContent() {
     } finally {
       setSubscribeLoading(false);
     }
+  };
+
+  const handleManageSubscription = async () => {
+    const alreadyCanceling = Boolean(subscriptionInfo?.subscription?.cancelAtPeriodEnd);
+    if (!alreadyCanceling) {
+      setCancelReasonVisible(true);
+      return;
+    }
+    await openStoreSubscription();
+  };
+
+  const handleCancelReasonSkip = async () => {
+    setCancelReasonVisible(false);
+    // Preview / no active plan: close only — don't bounce into the store.
+    if (!subscriptionInfo?.subscription) return;
+    await openStoreSubscription();
+  };
+
+  const handleCancelReasonSubmit = async (payload) => {
+    setCancelReasonVisible(false);
+    try {
+      await fetch(`${API_BASE}/api/user/subscription`, {
+        method: 'POST',
+        headers: getApiHeaders(),
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      console.warn('[cancel-reason] save failed', err);
+    }
+    if (!subscriptionInfo?.subscription) return;
+    await openStoreSubscription();
   };
 
   const handleUploadStart = async ({ imageUri, imageDataUrl }) => {
@@ -1995,12 +2028,26 @@ function AppContent() {
         onSubscribe={handleSubscribe}
         subscribeLoading={subscribeLoading}
         onManageSubscription={handleManageSubscription}
+        onPreviewCancelSurvey={
+          __DEV__ ? () => setCancelReasonVisible(true) : undefined
+        }
         storeSubscriptionLabel={getStoreSubscriptionLabel()}
         onRestorePurchases={handleRestorePurchases}
         onOpenPrivacy={() => setScreen('privacy')}
         onOpenTerms={() => setScreen('terms')}
         onClose={() => setScreen('style')}
       />
+    );
+    overlay = (
+      <>
+        {overlay}
+        <CancelReasonSheet
+          visible={cancelReasonVisible}
+          onClose={() => setCancelReasonVisible(false)}
+          onSkip={handleCancelReasonSkip}
+          onSubmit={handleCancelReasonSubmit}
+        />
+      </>
     );
   } else if (screen === 'upload') {
     overlay = (
