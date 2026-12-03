@@ -758,9 +758,9 @@
         .map(function (u) {
           return (
             '<tr>' +
-            '<td class="mono">' +
-            u.id.slice(0, 8) +
-            '…</td>' +
+            '<td>' +
+            idLine(u.id, u.revenuecat_user_id ? copyBtn(u.revenuecat_user_id, 'RC') : '') +
+            '</td>' +
             '<td>' +
             (u.email || '<span style="color:var(--muted)">—</span>') +
             '</td>' +
@@ -814,9 +814,9 @@
       const u = d.user;
       const isBanned = !!u.banned_at;
       document.getElementById('user-panel-body').innerHTML =
-        fieldRow('ID', '<span class="mono">' + esc(u.id) + '</span>') +
+        fieldRow('ID', fullIdLine(u.id)) +
         fieldRow('Email', esc(u.email || '—')) +
-        fieldRow('RevenueCat ID', '<span class="mono">' + esc(u.revenuecat_user_id || '—') + '</span>') +
+        fieldRow('RevenueCat ID', u.revenuecat_user_id ? fullIdLine(u.revenuecat_user_id) : '—') +
         fieldRow(
           'Tier',
           '<span class="badge ' + tierBadge(u.subscription_tier) + '">' + tierLabel(u.subscription_tier) + '</span>'
@@ -883,11 +883,13 @@
             d.recentJobs
               .map(function (j) {
                 return (
-                  '<tr><td><button class="btn btn-ghost btn-sm" type="button" data-job-open="' +
-                  j.id +
+                  '<tr><td><span class="id-line"><button class="btn btn-ghost btn-sm" type="button" data-job-open="' +
+                  esc(j.id) +
                   '">' +
-                  j.id.slice(0, 8) +
-                  '…</button></td><td>' +
+                  esc(j.id.slice(0, 8)) +
+                  '…</button>' +
+                  copyBtn(j.id, 'Copy') +
+                  '</span></td><td>' +
                   esc(j.style_id) +
                   '</td><td><span class="badge ' +
                   statusBadge(j.status) +
@@ -1256,6 +1258,7 @@
     try {
       const d = await apiFetch('/api/admin?resource=jobs&' + qs);
       const tbody = document.getElementById('jobs-table');
+      setJobsCount(d.ok ? d.total : null);
       if (!d.ok || !d.jobs.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="empty">No jobs found</td></tr>';
         document.getElementById('jobs-pagination').innerHTML = '';
@@ -1266,13 +1269,15 @@
           const styleName = j.style_label ? esc(j.style_label) : esc(j.style_id);
           return (
             '<tr>' +
-            '<td><button class="btn btn-ghost btn-sm" type="button" data-job-open="' +
-            j.id +
+            '<td><span class="id-line"><button class="btn btn-ghost btn-sm" type="button" data-job-open="' +
+            esc(j.id) +
             '">' +
-            j.id.slice(0, 8) +
-            '…</button></td>' +
-            '<td class="mono">' +
-            (j.user_id ? j.user_id.slice(0, 8) + '…' : '—') +
+            esc(j.id.slice(0, 8)) +
+            '…</button>' +
+            copyBtn(j.id, 'Copy') +
+            '</span></td>' +
+            '<td>' +
+            (j.user_id ? idLine(j.user_id) : '—') +
             '</td>' +
             '<td title="' +
             esc(j.style_id) +
@@ -1312,6 +1317,7 @@
       });
       setRefreshed();
     } catch (e) {
+      setJobsCount(null);
       console.error(e);
     }
   }
@@ -1353,22 +1359,23 @@
             : '') +
           '</div>'
         : '';
+    const modelId = j.model_version || j.configured_model || '';
     document.getElementById('user-panel-body').innerHTML =
-      fieldRow('ID', '<span class="mono">' + esc(j.id) + '</span>') +
+      fieldRow('ID', fullIdLine(j.id)) +
       fieldRow('Status', '<span class="badge ' + statusBadge(j.status) + '">' + esc(j.status) + '</span>') +
-      fieldRow('Style', styleName) +
+      fieldRow('Style', styleName + (j.style_id ? ' ' + copyBtn(j.style_id, 'Copy') : '')) +
       fieldRow('Model', esc(j.model_label || '—')) +
-      fieldRow('Model id', '<span class="mono">' + esc(j.model_version || j.configured_model || '—') + '</span>') +
+      fieldRow('Model id', modelId ? fullIdLine(modelId) : '—') +
       fieldRow('Cost', fmtMoney(j.cost_usd, 4)) +
       fieldRow('Priority', String(j.priority ?? '—')) +
       fieldRow('User', j.user_id
-        ? '<button class="btn btn-ghost btn-sm" type="button" data-user="' + esc(j.user_id) + '">' + esc(j.email || j.user_id.slice(0, 8) + '…') + '</button>'
+        ? '<span class="id-line"><button class="btn btn-ghost btn-sm" type="button" data-user="' + esc(j.user_id) + '">' + esc(j.email || j.user_id.slice(0, 8) + '…') + '</button>' + copyBtn(j.user_id, 'Copy') + '</span>'
         : '—') +
       fieldRow('Tier', j.subscription_tier ? tierLabel(j.subscription_tier) : '—') +
       fieldRow('Created', fmtDate(j.created_at)) +
       fieldRow('Started', fmtDate(j.started_at)) +
       fieldRow('Completed', fmtDate(j.completed_at)) +
-      fieldRow('Replicate', '<span class="mono">' + esc(j.replicate_prediction_id || '—') + '</span>') +
+      fieldRow('Replicate', j.replicate_prediction_id ? fullIdLine(j.replicate_prediction_id) : '—') +
       '<div class="section-title">Error</div>' +
       '<div class="panel-note">' + esc(j.error_message || 'None') + '</div>' +
       (j.sheet_expressions
@@ -1561,8 +1568,8 @@
             '<td><span class="badge badge-amber">' +
             esc(row.infringement_type) +
             '</span></td>' +
-            '<td class="mono">' +
-            (row.user_id ? row.user_id.slice(0, 8) + '…' : '—') +
+            '<td>' +
+            (row.user_id ? idLine(row.user_id) : '—') +
             '</td>' +
             '<td>' +
             esc(summary) +
@@ -1580,8 +1587,9 @@
               : '') +
             (row.jobId
               ? '<button class="btn btn-ghost btn-sm" type="button" data-job-open="' +
-                row.jobId +
-                '">Job</button>'
+                esc(row.jobId) +
+                '">Job</button>' +
+                copyBtn(row.jobId, 'Job')
               : '') +
             '</div></td>' +
             '</tr>'
@@ -1626,8 +1634,8 @@
             '<td class="mono">' +
             esc(ev.ip_address || '—') +
             '</td>' +
-            '<td class="mono">' +
-            (ev.user_id ? ev.user_id.slice(0, 8) + '…' : '—') +
+            '<td>' +
+            (ev.user_id ? idLine(ev.user_id) : '—') +
             '</td>' +
             '<td><span class="badge ' +
             (ev.success ? 'badge-green' : 'badge-red') +
@@ -1636,6 +1644,8 @@
             '</span></td>' +
             '<td class="panel-note">' +
             esc(auditSummary(ev.details)) +
+            (ev.details && ev.details.jobId ? ' ' + copyBtn(ev.details.jobId, 'Job') : '') +
+            (ev.details && ev.details.adminId ? ' ' + copyBtn(ev.details.adminId, 'Admin') : '') +
             '</td>' +
             '</tr>'
           );
@@ -1725,6 +1735,110 @@
     if (details.previousError) parts.push(String(details.previousError).slice(0, 80));
     if (details.adminId) parts.push('admin ' + String(details.adminId).slice(0, 8));
     return parts.length ? parts.join(' · ') : '—';
+  }
+
+  function copyBtn(value, label) {
+    if (!value) return '';
+    return (
+      '<button class="btn btn-ghost btn-sm copy-btn" type="button" data-copy="' +
+      esc(value) +
+      '" title="Copy ' +
+      esc(label || 'ID') +
+      '">' +
+      esc(label || 'Copy') +
+      '</button>'
+    );
+  }
+
+  function idLine(value, extraHtml) {
+    if (!value) return '—';
+    return (
+      '<span class="id-line"><span class="mono">' +
+      esc(String(value).slice(0, 8)) +
+      '…</span>' +
+      copyBtn(value, 'Copy') +
+      (extraHtml || '') +
+      '</span>'
+    );
+  }
+
+  function fullIdLine(value) {
+    if (!value) return '—';
+    return '<span class="id-line"><span class="mono">' + esc(value) + '</span>' + copyBtn(value, 'Copy') + '</span>';
+  }
+
+  function jobsFiltersActive() {
+    return !!(
+      document.getElementById('job-status').value ||
+      document.getElementById('job-style').value.trim() ||
+      document.getElementById('job-user').value.trim() ||
+      document.getElementById('job-search').value.trim()
+    );
+  }
+
+  function setJobsCount(total) {
+    const el = document.getElementById('jobs-count');
+    if (!el) return;
+    if (total == null || !Number.isFinite(Number(total))) {
+      el.textContent = '—';
+      return;
+    }
+    const n = Number(total);
+    el.textContent = n.toLocaleString() + (jobsFiltersActive() ? ' matching' : ' jobs');
+  }
+
+  function clearFilters(page) {
+    clearTimeout(debounceTimer);
+    clearTimeout(jobFilterTimer);
+    if (page === 'users') {
+      document.getElementById('user-search').value = '';
+      document.getElementById('user-tier').value = '';
+      document.getElementById('user-status').value = '';
+      userPage = 1;
+      loadUsers();
+      return;
+    }
+    if (page === 'jobs') {
+      document.getElementById('job-search').value = '';
+      document.getElementById('job-style').value = '';
+      document.getElementById('job-user').value = '';
+      document.getElementById('job-status').value = '';
+      jobPage = 1;
+      loadJobs();
+      return;
+    }
+    if (page === 'security') {
+      document.getElementById('sec-type').value = '';
+      document.getElementById('sec-success').value = '';
+      loadSecurity();
+    }
+  }
+
+  function copyText(value) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(value).then(function () { return true; }).catch(function () {
+        return copyTextFallback(value);
+      });
+    }
+    return Promise.resolve(copyTextFallback(value));
+  }
+
+  function copyTextFallback(value) {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
   }
 
   function fieldRow(label, valueHtml) {
@@ -1870,6 +1984,31 @@
   if (versionResetBtn) versionResetBtn.addEventListener('click', resetAppVersionGates);
 
   document.body.addEventListener('click', function (e) {
+    const copy = e.target.closest('[data-copy]');
+    if (copy) {
+      e.preventDefault();
+      e.stopPropagation();
+      const value = copy.getAttribute('data-copy');
+      if (!value) return;
+      copyText(value).then(function (ok) {
+        if (!ok) return;
+        const prev = copy.textContent;
+        copy.textContent = 'Copied';
+        copy.classList.add('copied');
+        setTimeout(function () {
+          if (copy.textContent === 'Copied') copy.textContent = prev;
+          copy.classList.remove('copied');
+        }, 1200);
+      });
+      return;
+    }
+
+    const clearBtn = e.target.closest('[data-clear]');
+    if (clearBtn) {
+      clearFilters(clearBtn.dataset.clear);
+      return;
+    }
+
     const refresh = e.target.closest('[data-refresh]');
     if (refresh) {
       const loader = LOADERS[refresh.dataset.refresh];

@@ -348,6 +348,18 @@
       tbody tr:hover td { background: var(--row-hover); }
     }
     .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .id-line { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .copy-btn { padding: 2px 7px; font-size: 11px; line-height: 1.4; }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); }
+    .filter-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
 
     .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     .users-count { font-size: 13px; color: var(--secondary); margin-left: auto; text-align: right; white-space: nowrap; }
@@ -990,6 +1002,7 @@
             <option value="canceled">Canceled</option>
             <option value="expired">Expired</option>
           </select>
+          <button class="btn btn-ghost" type="button" data-clear="users">Clear</button>
           <button class="btn btn-ghost" type="button" data-refresh="users">Refresh</button>
           <button class="btn btn-ghost" type="button" data-export="users">Export CSV</button>
           <span class="users-count" id="users-count"></span>
@@ -1029,6 +1042,8 @@
             <option value="completed">Completed</option>
             <option value="failed">Failed</option>
           </select>
+          <span class="filter-count" id="jobs-count">—</span>
+          <button class="btn btn-ghost" type="button" data-clear="jobs">Clear</button>
           <button class="btn btn-ghost" type="button" data-refresh="jobs">Refresh</button>
           <button class="btn btn-ghost" type="button" data-export="jobs">Export CSV</button>
         </div>
@@ -1126,6 +1141,7 @@
             <option value="false">Failures only</option>
             <option value="true">Successes only</option>
           </select>
+          <button class="btn btn-ghost" type="button" data-clear="security">Clear</button>
           <button class="btn btn-ghost" type="button" data-refresh="security">Refresh</button>
         </div>
         <div class="card">
@@ -1149,6 +1165,6 @@
   <div class="panel-body" id="user-panel-body">Loading…</div>
 </div>
 
-<script src="/admin/dashboard-page.js?v=20261126a" defer></script>
+<script src="/admin/dashboard-page.js?v=20261203a" defer></script>
 </body>
 </html>
