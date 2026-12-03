@@ -22,6 +22,7 @@ import fs from 'fs';
 import path from 'path';
 import jwt from 'jsonwebtoken';
 import { query } from './_utils/db';
+import { ensureUserCountryColumn } from './_utils/user-country';
 import { listCancellationFeedback, listCancellationFeedbackForUser } from './_utils/cancellation-feedback';
 import { applyMiddleware } from './_utils/middleware';
 import { safeErrorResponse, verifyJWT, getClientIp, setAdminPageSecurityHeaders } from './_utils/security';
@@ -476,6 +477,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (resource === 'users') {
+      await ensureUserCountryColumn();
       if (req.method === 'POST') {
         const action = req.query.action as string;
         const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -622,14 +624,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           `SELECT u.id, u.email, u.revenuecat_user_id, u.subscription_tier, u.subscription_status,
                   u.trial_generations_used, u.banned_at, u.created_at, u.updated_at,
                   COALESCE(ut.count, 0) AS usage_this_month,
-                  (
+                  COALESCE(u.country_code, (
                     SELECT h.metadata->>'countryCode'
                     FROM subscription_history h
                     WHERE h.user_id = u.id
                       AND COALESCE(h.metadata->>'countryCode', '') <> ''
                     ORDER BY h.created_at DESC
                     LIMIT 1
-                  ) AS country_code
+                  )) AS country_code
            FROM users u LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $2
            WHERE u.id = $1`,
           [userId, cm]
@@ -690,14 +692,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         query<any>(
           `SELECT u.id, u.email, u.revenuecat_user_id, u.subscription_tier, u.subscription_status,
                   u.trial_generations_used, u.banned_at, u.created_at, COALESCE(ut.count, 0) AS usage_this_month,
-                  (
+                  COALESCE(u.country_code, (
                     SELECT h.metadata->>'countryCode'
                     FROM subscription_history h
                     WHERE h.user_id = u.id
                       AND COALESCE(h.metadata->>'countryCode', '') <> ''
                     ORDER BY h.created_at DESC
                     LIMIT 1
-                  ) AS country_code
+                  )) AS country_code
            FROM users u LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $1
            ${where} ORDER BY u.created_at DESC LIMIT $${p} OFFSET $${p + 1}`,
           params
@@ -1395,12 +1397,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const cm = currentMonthDate();
       const lines = [
         kind === 'users'
-          ? ['id', 'email', 'tier', 'status', 'usage_this_month', 'banned_at', 'created_at']
+          ? ['id', 'email', 'country', 'tier', 'status', 'usage_this_month', 'banned_at', 'created_at']
           : ['id', 'user_id', 'style_id', 'status', 'cost_usd', 'error_message', 'created_at'],
       ];
       if (kind === 'users') {
+        await ensureUserCountryColumn();
         const rows = await query<any>(
-          `SELECT u.id, u.email, u.subscription_tier, u.subscription_status,
+          `SELECT u.id, u.email,
+                  COALESCE(u.country_code, (
+                    SELECT h.metadata->>'countryCode'
+                    FROM subscription_history h
+                    WHERE h.user_id = u.id
+                      AND COALESCE(h.metadata->>'countryCode', '') <> ''
+                    ORDER BY h.created_at DESC
+                    LIMIT 1
+                  )) AS country_code,
+                  u.subscription_tier, u.subscription_status,
                   COALESCE(ut.count, 0) AS usage_this_month, u.banned_at, u.created_at
            FROM users u
            LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $1
@@ -1410,7 +1422,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         );
         for (const row of rows.rows) {
           lines.push([
-            row.id, row.email, row.subscription_tier, row.subscription_status,
+            row.id, row.email, row.country_code, row.subscription_tier, row.subscription_status,
             row.usage_this_month, row.banned_at, row.created_at,
           ].map(csvCell));
         }

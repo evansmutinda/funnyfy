@@ -5,6 +5,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { query } from '../_utils/db';
 import { applyMiddleware } from '../_utils/middleware';
 import { requireAuth } from '../_utils/auth';
+import { recordUserCountry } from '../_utils/user-country';
 import { safeErrorResponse } from '../_utils/security';
 import { getCurrentMonthDate, getTierQuota } from '../_utils/usage';
 import {
@@ -78,6 +79,10 @@ export default async function handler(
 
     const user = userResult.rows[0];
     const userId = user.id;
+
+    // Existing installs never call /api/auth/token again, so this authenticated
+    // call (made on every launch) is what fills in their country.
+    await recordUserCountry(userId, req);
 
     // Get active subscription (if any)
     let subscriptionResult: { rows: Array<{ tier: string; status: string; current_period_start: string; current_period_end: string; cancel_at_period_end: boolean; pending_tier?: string | null }> };

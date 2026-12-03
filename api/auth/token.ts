@@ -16,6 +16,7 @@ import { applyMiddleware, parseBody } from '../_utils/middleware';
 import { safeErrorResponse } from '../_utils/security';
 import { validateBody } from '../_utils/validation';
 import { getCurrentMonthDate } from '../_utils/usage';
+import { recordUserCountry } from '../_utils/user-country';
 import { z } from 'zod';
 
 const JWT_SECRET = process.env.JWT_SECRET || process.env.AUTH_SECRET;
@@ -215,6 +216,8 @@ export default async function handler(
         'Failed to create or find user'
       );
     }
+
+    await recordUserCountry(finalUserId, req);
 
     const token = jwt.sign(
       {

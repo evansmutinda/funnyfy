@@ -2,9 +2,9 @@
   'use strict';
 
   // Clients sign in without an email, so the Users table hides the Email column.
-  // Set to true to show it again (also restore the <th>Email</th> in dashboard.html).
+  // Set to true to show it again (also add <th>Email</th> right after User ID in dashboard.html).
   const SHOW_EMAIL_COLUMN = false;
-  const USERS_COLUMN_COUNT = SHOW_EMAIL_COLUMN ? 7 : 6;
+  const USERS_COLUMN_COUNT = SHOW_EMAIL_COLUMN ? 8 : 7;
 
   const API = '';
   const token = localStorage.getItem('admin_token');
@@ -769,6 +769,7 @@
             (SHOW_EMAIL_COLUMN
               ? '<td>' + (u.email || '<span style="color:var(--muted)">—</span>') + '</td>'
               : '') +
+            '<td>' + countryCell(u.country_code) + '</td>' +
             '<td><span class="badge ' +
             tierBadge(u.subscription_tier) +
             '">' +
@@ -821,6 +822,7 @@
       document.getElementById('user-panel-body').innerHTML =
         fieldRow('ID', fullIdLine(u.id)) +
         fieldRow('Email', esc(u.email || '—')) +
+        fieldRow('Country', countryDetail(u.country_code)) +
         fieldRow('RevenueCat ID', u.revenuecat_user_id ? fullIdLine(u.revenuecat_user_id) : '—') +
         fieldRow(
           'Tier',
@@ -1867,6 +1869,42 @@
     }
     area.remove();
     return ok;
+  }
+
+  // Country name for a two-letter code, e.g. KE -> Kenya. Falls back to the code.
+  function countryName(code) {
+    try {
+      return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
+    } catch (e) {
+      return code;
+    }
+  }
+
+  // Flag image for a two-letter code. Emoji flags do not render on Windows, so we use images.
+  function flagImg(code) {
+    if (!/^[A-Za-z]{2}$/.test(String(code || ''))) return '';
+    const c = String(code).toLowerCase();
+    return (
+      '<img class="flag" src="https://flagcdn.com/w20/' + c + '.png" ' +
+      'srcset="https://flagcdn.com/w40/' + c + '.png 2x" width="20" height="15" alt="" loading="lazy">'
+    );
+  }
+
+  function countryCell(code) {
+    if (!code) return '<span style="color:var(--muted)">—</span>';
+    return (
+      '<span class="country" title="' + esc(countryName(code)) + '">' +
+      flagImg(code) +
+      '<span class="mono">' + esc(code) + '</span></span>'
+    );
+  }
+
+  function countryDetail(code) {
+    if (!code) return '—';
+    return (
+      '<span class="country">' + flagImg(code) + esc(countryName(code)) +
+      ' <span class="mono" style="color:var(--muted)">(' + esc(code) + ')</span></span>'
+    );
   }
 
   function fieldRow(label, valueHtml) {

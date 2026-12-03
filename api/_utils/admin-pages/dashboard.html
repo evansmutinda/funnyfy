@@ -611,6 +611,8 @@
     /* Long IDs: label on top, ID below at full width with the copy icon beside it. */
     .field-row-stack { flex-direction: column; gap: 6px; }
     .field-row-stack .field-value { text-align: left; }
+    .country { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .flag { width: 20px; height: 15px; border-radius: 2px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px var(--border); }
     .id-full { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; width: 100%; }
     .id-full .mono { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 24px; }
     .id-full .copy-btn { flex: none; }
@@ -1049,7 +1051,7 @@
         </div>
         <div class="card">
           <table>
-            <thead><tr><th>User ID</th><th>Tier</th><th>Status</th><th>Usage</th><th>Joined</th><th></th></tr></thead>
+            <thead><tr><th>User ID</th><th>Country</th><th>Tier</th><th>Status</th><th>Usage</th><th>Joined</th><th></th></tr></thead>
             <tbody id="users-table"><tr><td colspan="7" class="empty"><span class="spinner"></span></td></tr></tbody>
           </table>
           <div class="pagination" id="users-pagination"></div>
@@ -1205,6 +1207,6 @@
   <div class="panel-body" id="user-panel-body">Loading…</div>
 </div>
 
-<script src="/admin/dashboard-page.js?v=20261203d" defer></script>
+<script src="/admin/dashboard-page.js?v=20261203f" defer></script>
 </body>
 </html>
