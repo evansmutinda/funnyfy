@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  // Clients sign in without an email, so the Users table hides the Email column.
+  // Set to true to show it again (also restore the <th>Email</th> in dashboard.html).
+  const SHOW_EMAIL_COLUMN = false;
+  const USERS_COLUMN_COUNT = SHOW_EMAIL_COLUMN ? 7 : 6;
+
   const API = '';
   const token = localStorage.getItem('admin_token');
   let currentPage = 'overview';
@@ -743,14 +748,14 @@
     if (status) qs.set('status', status);
 
     document.getElementById('users-table').innerHTML =
-      '<tr><td colspan="7" class="empty"><span class="spinner"></span></td></tr>';
+      '<tr><td colspan="' + USERS_COLUMN_COUNT + '" class="empty"><span class="spinner"></span></td></tr>';
 
     try {
       const d = await apiFetch('/api/admin?resource=users&' + qs);
       const tbody = document.getElementById('users-table');
       setUsersCount(d, status, tier);
       if (!d.ok || !d.users.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty">No users found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="' + USERS_COLUMN_COUNT + '" class="empty">No users found</td></tr>';
         document.getElementById('users-pagination').innerHTML = '';
         return;
       }
@@ -761,9 +766,9 @@
             '<td>' +
             idLine(u.id, u.revenuecat_user_id ? copyBtn(u.revenuecat_user_id, 'RC') : '') +
             '</td>' +
-            '<td>' +
-            (u.email || '<span style="color:var(--muted)">—</span>') +
-            '</td>' +
+            (SHOW_EMAIL_COLUMN
+              ? '<td>' + (u.email || '<span style="color:var(--muted)">—</span>') + '</td>'
+              : '') +
             '<td><span class="badge ' +
             tierBadge(u.subscription_tier) +
             '">' +
