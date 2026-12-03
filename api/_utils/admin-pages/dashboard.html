@@ -41,6 +41,8 @@
       --green-text: #4cc38a;
       --red-text: #e5484d;
       --amber-text: #f0b429;
+      --gold: #f0b429;
+      --gold-soft: rgba(240, 180, 41, 0.12);
       --gray-text: #a1a1a6;
       --indigo-text: #ededed;
       --sidebar-line: rgba(237, 237, 237, 0.08);
@@ -82,6 +84,8 @@
       --green-text: #16a34a;
       --red-text: #dc2626;
       --amber-text: #8a5a00;
+      --gold: #b8860b;
+      --gold-soft: rgba(184, 134, 11, 0.12);
       --gray-text: #525252;
       --indigo-text: #171717;
       --sidebar-line: rgba(23, 23, 23, 0.08);
@@ -349,8 +353,38 @@
     }
     .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
     .id-line { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .copy-btn { padding: 2px 7px; font-size: 11px; line-height: 1.4; }
-    .copy-btn.copied { color: var(--green); border-color: var(--green); }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      cursor: pointer;
+      transition:
+        opacity 150ms var(--ease-out),
+        background-color 150ms var(--ease-out),
+        color 150ms var(--ease-out),
+        border-color 150ms var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+    .copy-btn svg { display: block; width: 13px; height: 13px; }
+    .copy-btn:hover { background: var(--gold-soft); }
+    .copy-btn:active { transform: scale(0.94); }
+    .copy-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); background: var(--green-soft); }
+    /* In lists the icon stays hidden until the row is hovered (or focused / copied). */
+    table .copy-btn { opacity: 0; }
+    table tr:hover .copy-btn,
+    table .copy-btn:focus-visible,
+    table .copy-btn.copied { opacity: 1; }
+    /* Touch screens have no hover, so keep the icon visible there. */
+    @media (hover: none) { table .copy-btn { opacity: 1; } }
     .filter-count {
       font-size: 13px;
       font-weight: 600;
@@ -543,7 +577,7 @@
     .detail-backdrop.open { opacity: 1; pointer-events: auto; }
     .detail-panel {
       position: fixed; right: 0; top: 0; bottom: 0;
-      width: min(480px, 100vw);
+      width: min(520px, 100vw);
       background: var(--surface);
       border-left: 1px solid var(--border);
       z-index: 100;
@@ -574,6 +608,12 @@
     }
     .field-label { color: var(--muted); font-size: 13px; flex-shrink: 0; }
     .field-value { font-size: 13px; font-weight: 500; text-align: right; word-break: break-all; }
+    /* Long IDs: label on top, ID below at full width with the copy icon beside it. */
+    .field-row-stack { flex-direction: column; gap: 6px; }
+    .field-row-stack .field-value { text-align: left; }
+    .id-full { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; width: 100%; }
+    .id-full .mono { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 24px; }
+    .id-full .copy-btn { flex: none; }
     .panel-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
     .section-title {
       font-size: 12px;
@@ -1165,6 +1205,6 @@
   <div class="panel-body" id="user-panel-body">Loading…</div>
 </div>
 
-<script src="/admin/dashboard-page.js?v=20261203a" defer></script>
+<script src="/admin/dashboard-page.js?v=20261203c" defer></script>
 </body>
 </html>

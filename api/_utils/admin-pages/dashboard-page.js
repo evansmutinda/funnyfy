@@ -1363,13 +1363,13 @@
     document.getElementById('user-panel-body').innerHTML =
       fieldRow('ID', fullIdLine(j.id)) +
       fieldRow('Status', '<span class="badge ' + statusBadge(j.status) + '">' + esc(j.status) + '</span>') +
-      fieldRow('Style', styleName + (j.style_id ? ' ' + copyBtn(j.style_id, 'Copy') : '')) +
+      fieldRow('Style', styleName + (j.style_id ? ' ' + copyBtn(j.style_id, 'style') : '')) +
       fieldRow('Model', esc(j.model_label || '—')) +
       fieldRow('Model id', modelId ? fullIdLine(modelId) : '—') +
       fieldRow('Cost', fmtMoney(j.cost_usd, 4)) +
       fieldRow('Priority', String(j.priority ?? '—')) +
       fieldRow('User', j.user_id
-        ? '<span class="id-line"><button class="btn btn-ghost btn-sm" type="button" data-user="' + esc(j.user_id) + '">' + esc(j.email || j.user_id.slice(0, 8) + '…') + '</button>' + copyBtn(j.user_id, 'Copy') + '</span>'
+        ? '<span class="id-line"><button class="btn btn-ghost btn-sm" type="button" data-user="' + esc(j.user_id) + '">' + esc(j.email || j.user_id.slice(0, 8) + '…') + '</button>' + copyBtn(j.user_id, 'user') + '</span>'
         : '—') +
       fieldRow('Tier', j.subscription_tier ? tierLabel(j.subscription_tier) : '—') +
       fieldRow('Created', fmtDate(j.created_at)) +
@@ -1737,15 +1737,38 @@
     return parts.length ? parts.join(' · ') : '—';
   }
 
+  function copyIconSvg() {
+    return (
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="5.25" y="5.25" width="8" height="8" rx="1.5"/>' +
+      '<path d="M10.75 5.25V3.75a1.5 1.5 0 0 0-1.5-1.5h-5a1.5 1.5 0 0 0-1.5 1.5v5a1.5 1.5 0 0 0 1.5 1.5h1.5"/>' +
+      '</svg>'
+    );
+  }
+
+  function checkIconSvg() {
+    return (
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3.5 8.5l3 3 6-7"/>' +
+      '</svg>'
+    );
+  }
+
+  // Icon-only copy button. `label` names what is copied (tooltip + screen readers).
   function copyBtn(value, label) {
     if (!value) return '';
+    const what = !label || label === 'Copy' ? 'ID' : label + ' ID';
     return (
-      '<button class="btn btn-ghost btn-sm copy-btn" type="button" data-copy="' +
+      '<button class="copy-btn" type="button" data-copy="' +
       esc(value) +
       '" title="Copy ' +
-      esc(label || 'ID') +
+      esc(what) +
+      '" aria-label="Copy ' +
+      esc(what) +
       '">' +
-      esc(label || 'Copy') +
+      copyIconSvg() +
       '</button>'
     );
   }
@@ -1764,7 +1787,7 @@
 
   function fullIdLine(value) {
     if (!value) return '—';
-    return '<span class="id-line"><span class="mono">' + esc(value) + '</span>' + copyBtn(value, 'Copy') + '</span>';
+    return '<span class="id-line id-full"><span class="mono">' + esc(value) + '</span>' + copyBtn(value, 'Copy') + '</span>';
   }
 
   function jobsFiltersActive() {
@@ -1842,8 +1865,10 @@
   }
 
   function fieldRow(label, valueHtml) {
+    // Full-length IDs get their own line under the label so they never spill over.
+    const stacked = String(valueHtml).indexOf('id-full') !== -1;
     return (
-      '<div class="field-row"><span class="field-label">' +
+      '<div class="field-row' + (stacked ? ' field-row-stack' : '') + '"><span class="field-label">' +
       esc(label) +
       '</span><span class="field-value">' +
       valueHtml +
@@ -1992,11 +2017,11 @@
       if (!value) return;
       copyText(value).then(function (ok) {
         if (!ok) return;
-        const prev = copy.textContent;
-        copy.textContent = 'Copied';
+        clearTimeout(copy._copiedTimer);
+        copy.innerHTML = checkIconSvg();
         copy.classList.add('copied');
-        setTimeout(function () {
-          if (copy.textContent === 'Copied') copy.textContent = prev;
+        copy._copiedTimer = setTimeout(function () {
+          copy.innerHTML = copyIconSvg();
           copy.classList.remove('copied');
         }, 1200);
       });
