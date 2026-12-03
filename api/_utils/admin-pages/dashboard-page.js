@@ -13,6 +13,7 @@
     system: 'System',
     finance: 'Finance',
     growth: 'Growth',
+    cancellations: 'Cancellations',
     users: 'Users',
     jobs: 'Jobs',
     styles: 'Styles',
@@ -26,6 +27,7 @@
     system: loadSystem,
     finance: loadFinance,
     growth: loadGrowth,
+    cancellations: loadCancellations,
     users: loadUsers,
     jobs: loadJobs,
     styles: loadStyles,
@@ -246,10 +248,9 @@
       lastOverviewStats = stats;
       lastOverviewQueue = queue.ok ? queue : null;
 
-      const paidTiers = { starter: 1, popular: 1, pro: 1 };
       const active = (stats.users.byTier || [])
         .filter(function (r) {
-          return r.subscription_status === 'active' && paidTiers[r.subscription_tier];
+          return r.subscription_status === 'active';
         })
         .reduce(function (s, r) {
           return s + r.count;
@@ -432,11 +433,7 @@
         ? s.mauPercentOfTotal + '% of total users generated this month'
         : 'Users with ≥1 generation this month'
     );
-    const paidCount = Number(s.activePaidSubs) || 0;
-    setText(
-      'gr-mrr-hint',
-      paidCount + (paidCount === 1 ? ' active subscription' : ' active subscriptions')
-    );
+    setText('gr-mrr-hint', (s.activePaidSubs || 0) + ' active paid subscriptions');
     setText(
       'gr-churn-hint',
       d.churn && d.churn.ratePercentLastMonth != null
@@ -557,31 +554,16 @@
       const trialCost =
         d.generations && d.generations.trial ? d.generations.trial.costMtdUsd : 0;
       setText('fin-trial-cost', fmtMoney(trialCost, 2));
-      const collected = Number(d.revenue.storeCashMtdUsd) || 0;
-      const collectedEvents = Number(d.revenue.storeEventsMtd) || 0;
-      const lastCollected = Number(d.revenue.storeCashLastMonthUsd) || 0;
-      const lastEvents = Number(d.revenue.storeEventsLastMonth) || 0;
-      setText('fin-collected', fmtMoney(collected, 2));
-      setText(
-        'fin-collected-hint',
-        collectedEvents > 0
-          ? collectedEvents + (collectedEvents === 1 ? ' Play charge' : ' Play charges')
-          : 'No Play price recorded this month'
-      );
-      setText('fin-last-month', fmtMoney(lastCollected, 2));
-      setText(
-        'fin-last-hint',
-        lastEvents > 0
-          ? lastEvents + (lastEvents === 1 ? ' charge, including tests' : ' charges, including tests')
-          : 'No Play price recorded last month'
-      );
+      setText('fin-store', fmtMoney(d.revenue.storeCashMtdUsd || 0, 2));
       setText('fin-store-net', fmtMoney(d.revenue.storeNetEstimateUsd || 0, 2));
-      setText('fin-active', String(d.revenue.totalActiveSubs ?? '—'));
-      setText('fin-mrr', fmtMoney(d.revenue.mrrEstimateUsd, 2));
+
+      setText('fin-mrr', fmtMoney(d.revenue.mrrEstimateUsd, 0));
       setText('fin-cost-mtd', fmtMoney(d.costs.monthToDateUsd, 2));
       setText('fin-net', fmtMoneySigned(d.margin.estimatedNetUsd, 2));
-      const finNote = document.getElementById('fin-disclaimer');
-      if (finNote && d.meta && d.meta.disclaimer) finNote.textContent = d.meta.disclaimer;
+      setText(
+        'fin-subs-hint',
+        d.revenue.totalActiveSubs + ' active paid subscriptions'
+      );
 
       const econTable = document.getElementById('fin-economics-table');
       if (econTable) {
@@ -741,6 +723,16 @@
     }, 350);
   }
 
+  function setUsersCount(d, status, tier) {
+    const el = document.getElementById('users-count');
+    if (!el) return;
+    const n = d && d.ok ? Number(d.total) || 0 : 0;
+    const parts = [];
+    if (status) parts.push(statusLabel(status));
+    if (tier) parts.push(tierLabel(tier));
+    el.textContent = n + (parts.length ? ' ' + parts.join(' · ') : ' users');
+  }
+
   async function loadUsers() {
     const search = document.getElementById('user-search').value.trim();
     const tier = document.getElementById('user-tier').value;
@@ -751,14 +743,14 @@
     if (status) qs.set('status', status);
 
     document.getElementById('users-table').innerHTML =
-      '<tr><td colspan="8" class="empty"><span class="spinner"></span></td></tr>';
+      '<tr><td colspan="7" class="empty"><span class="spinner"></span></td></tr>';
 
     try {
       const d = await apiFetch('/api/admin?resource=users&' + qs);
       const tbody = document.getElementById('users-table');
       setUsersCount(d, status, tier);
       if (!d.ok || !d.users.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty">No users found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">No users found</td></tr>';
         document.getElementById('users-pagination').innerHTML = '';
         return;
       }
@@ -766,16 +758,11 @@
         .map(function (u) {
           return (
             '<tr>' +
-            '<td><div class="id-cell"><span class="mono">' +
+            '<td class="mono">' +
             u.id.slice(0, 8) +
-            '…</span><button class="btn btn-ghost btn-sm copy-id-btn" type="button" data-copy-id="' +
-            esc(u.id) +
-            '">Copy</button></div></td>' +
+            '…</td>' +
             '<td>' +
             (u.email || '<span style="color:var(--muted)">—</span>') +
-            '</td>' +
-            '<td>' +
-            esc(countryLabel(u.country_code)) +
             '</td>' +
             '<td><span class="badge ' +
             tierBadge(u.subscription_tier) +
@@ -810,46 +797,9 @@
     }
   }
 
-  function setUsersCount(d, status, tier) {
-    const el = document.getElementById('users-count');
-    if (!el) return;
-    const n = d && d.ok ? Number(d.total) || 0 : 0;
-    const parts = [];
-    if (status) parts.push(statusLabel(status));
-    if (tier) parts.push(tierLabel(tier));
-    el.textContent = n + (parts.length ? ' ' + parts.join(' · ') : ' users');
-  }
-
-  function countryLabel(code) {
-    const raw = String(code || '').trim().toUpperCase();
-    if (!raw) return '—';
-    try {
-      const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(raw);
-      return name || raw;
-    } catch (e) {
-      return raw;
-    }
-  }
-
-  async function copyUserId(btn) {
-    const id = btn && btn.dataset ? btn.dataset.copyId : '';
-    if (!id) return;
-    try {
-      await navigator.clipboard.writeText(id);
-      const previous = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(function () {
-        btn.textContent = previous;
-      }, 1200);
-    } catch (e) {
-      btn.textContent = 'Failed';
-    }
-  }
-
   async function openUserPanel(userId) {
     lastJobDetail = null;
     setPanelTitle('User');
-    document.getElementById('user-panel').classList.add('full');
     document.getElementById('user-panel').classList.add('open');
     document.getElementById('panel-backdrop').classList.add('open');
     document.getElementById('user-panel-body').innerHTML = '<span class="spinner"></span>';
@@ -864,16 +814,8 @@
       const u = d.user;
       const isBanned = !!u.banned_at;
       document.getElementById('user-panel-body').innerHTML =
-        fieldRow(
-          'ID',
-          '<span class="id-cell"><span class="mono">' +
-            esc(u.id) +
-            '</span><button class="btn btn-ghost btn-sm copy-id-btn" type="button" data-copy-id="' +
-            esc(u.id) +
-            '">Copy</button></span>'
-        ) +
+        fieldRow('ID', '<span class="mono">' + esc(u.id) + '</span>') +
         fieldRow('Email', esc(u.email || '—')) +
-        fieldRow('Country', esc(countryLabel(u.country_code))) +
         fieldRow('RevenueCat ID', '<span class="mono">' + esc(u.revenuecat_user_id || '—') + '</span>') +
         fieldRow(
           'Tier',
@@ -932,6 +874,7 @@
         '<div class="panel-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="note" data-user="' +
         u.id +
         '">Save note</button></div>' +
+        cancellationNotesHtml(d.cancellationFeedback) +
         '<div class="section-title">Recent Jobs (' +
         d.recentJobs.length +
         ')</div>' +
@@ -965,9 +908,7 @@
   }
 
   function closePanel() {
-    const panel = document.getElementById('user-panel');
-    panel.classList.remove('open');
-    panel.classList.remove('full');
+    document.getElementById('user-panel').classList.remove('open');
     document.getElementById('panel-backdrop').classList.remove('open');
   }
 
@@ -1068,10 +1009,17 @@
     }
     setText('sys-closed-total', closed.enabled ? String(closed.totalQuota) : '0 (paywall)');
     setText('sys-closed-daily', closed.enabled ? String(closed.dailyQuota) : '—');
-    setText('sys-latest', ver.latestAppVersion || 'Off');
-    setText('sys-min-required', ver.minRequiredAppVersion || 'Off');
-    setText('sys-min-catalog', ver.minAppVersion || 'Off');
-    setText('sys-store', ver.storeUrl || '—');
+    setGateInput('sys-latest', ver.latestAppVersion);
+    setGateInput('sys-min-required', ver.minRequiredAppVersion);
+    setGateInput('sys-min-catalog', ver.minAppVersion);
+    setGateInput('sys-store', ver.storeUrl);
+    const versionNote = document.getElementById('sys-version-note');
+    if (versionNote && !versionNote.dataset.dirty) {
+      versionNote.textContent =
+        ver.source === 'saved'
+          ? 'Saved from this page. A blank version turns that gate off, even if Vercel still has a value. Phones pick this up within a minute.'
+          : 'Still using this deployment’s environment. Save to override it. A blank version turns that gate off.';
+    }
     setText('sys-cap', fmtMoney(spend.capUsd, 2));
     setText('sys-today', fmtMoney(spend.todayCostUsd, 2));
     setText('sys-pause', spend.paused ? (spend.pauseReason || 'Paused') : 'Running');
@@ -1079,6 +1027,157 @@
     if (pauseBadge) {
       pauseBadge.textContent = spend.paused ? 'Paused' : 'Running';
       pauseBadge.className = 'badge ' + (spend.paused ? 'badge-red' : 'badge-green');
+    }
+  }
+
+  function setGateInput(id, value) {
+    const el = document.getElementById(id);
+    if (!el || document.activeElement === el) return;
+    el.value = value || '';
+  }
+
+  async function saveVersionGates(e) {
+    if (e) e.preventDefault();
+    const note = document.getElementById('sys-version-note');
+    const btn = document.getElementById('sys-version-save');
+    if (btn) btn.disabled = true;
+    try {
+      const d = await apiFetch('/api/admin?resource=app-version', {
+        method: 'POST',
+        body: JSON.stringify({
+          latestAppVersion: document.getElementById('sys-latest').value,
+          minRequiredAppVersion: document.getElementById('sys-min-required').value,
+          minAppVersion: document.getElementById('sys-min-catalog').value,
+          storeUrl: document.getElementById('sys-store').value,
+        }),
+      });
+      if (!d.ok) {
+        if (note) note.textContent = d.message || d.error || 'Could not save version gates.';
+        return;
+      }
+      if (note) delete note.dataset.dirty;
+      if (lastRuntime) {
+        lastRuntime.appVersion = d.appVersion;
+        renderSystem(lastRuntime);
+      } else {
+        loadSystem();
+      }
+      setRefreshed();
+    } catch (err) {
+      if (note) note.textContent = 'Could not save version gates.';
+      console.error(err);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  const CANCEL_REASON_LABELS = {
+    too_expensive: 'Too expensive',
+    not_using: 'Not using it enough',
+    quality: "Quality wasn't good enough",
+    broken: 'Something was broken',
+    other: 'Something else',
+  };
+
+  function cancelReasonLabel(reason) {
+    const parts = String(reason || '')
+      .split(',')
+      .map(function (part) {
+        return part.trim();
+      })
+      .filter(Boolean);
+    if (!parts.length) return '—';
+    return parts
+      .map(function (part) {
+        return CANCEL_REASON_LABELS[part] || part;
+      })
+      .join(', ');
+  }
+
+  function cancellationNotesHtml(items) {
+    const rows = items || [];
+    if (!rows.length) {
+      return (
+        '<div class="section-title">Cancellation notes</div>' +
+        '<div style="color:var(--muted);font-size:12px">None</div>'
+      );
+    }
+    return (
+      '<div class="section-title">Cancellation notes (' +
+      rows.length +
+      ')</div>' +
+      rows
+        .map(function (item) {
+          return (
+            '<div style="font-size:13px;margin-bottom:8px"><strong>' +
+            esc(cancelReasonLabel(item.reason)) +
+            '</strong> · ' +
+            esc(fmtDate(item.created_at)) +
+            (item.note ? '<div style="margin-top:4px">' + esc(item.note) + '</div>' : '') +
+            '</div>'
+          );
+        })
+        .join('')
+    );
+  }
+
+  async function loadCancellations() {
+    const tbody = document.getElementById('cancel-table');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="4" class="empty"><span class="spinner"></span></td></tr>';
+    try {
+      const d = await apiFetch('/api/admin?resource=cancellations');
+      const counts = document.getElementById('cancel-counts');
+      const countLabel = document.getElementById('cancel-count');
+      const total = (d.counts || []).reduce(function (sum, row) {
+        return sum + (row.count || 0);
+      }, 0);
+      if (countLabel) countLabel.textContent = total + (total === 1 ? ' note' : ' notes');
+      if (counts) {
+        counts.innerHTML = (d.counts || []).length
+          ? (d.counts || [])
+              .map(function (row) {
+                return (
+                  '<span style="display:inline-block;margin:0 8px 8px 0;padding:4px 8px;border:1px solid var(--border);background:var(--surface-2)">' +
+                  esc(cancelReasonLabel(row.reason)) +
+                  ' · ' +
+                  row.count +
+                  '</span>'
+                );
+              })
+              .join('')
+          : '<span style="color:var(--muted)">No reasons yet</span>';
+      }
+      if (!d.ok || !(d.rows || []).length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">No cancellation notes yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = d.rows
+        .map(function (row) {
+          const who = row.user_id
+            ? '<button class="btn btn-ghost btn-sm" type="button" data-user="' +
+              esc(row.user_id) +
+              '">' +
+              esc(row.email || row.user_id.slice(0, 8) + '…') +
+              '</button>'
+            : '—';
+          return (
+            '<tr><td>' +
+            esc(fmtDate(row.created_at)) +
+            '</td><td>' +
+            esc(cancelReasonLabel(row.reason)) +
+            '</td><td>' +
+            esc(row.note || '—') +
+            '</td><td>' +
+            who +
+            '</td></tr>'
+          );
+        })
+        .join('');
+      setRefreshed();
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">Failed to load</td></tr>';
+      console.error(e);
     }
   }
 
@@ -1210,7 +1309,6 @@
 
   async function openJobPanel(jobId) {
     setPanelTitle('Job');
-    document.getElementById('user-panel').classList.remove('full');
     document.getElementById('user-panel').classList.add('open');
     document.getElementById('panel-backdrop').classList.add('open');
     document.getElementById('user-panel-body').innerHTML = '<span class="spinner"></span>';
@@ -1711,6 +1809,17 @@
     if (item) showPage(item.dataset.page);
   });
 
+  const versionForm = document.getElementById('sys-version-form');
+  if (versionForm) {
+    versionForm.addEventListener('submit', saveVersionGates);
+    versionForm.addEventListener('input', function () {
+      const note = document.getElementById('sys-version-note');
+      if (note) note.dataset.dirty = '1';
+    });
+  }
+  const versionSave = document.getElementById('sys-version-save');
+  if (versionSave) versionSave.addEventListener('click', saveVersionGates);
+
   document.getElementById('logout-btn').addEventListener('click', logout);
   document.getElementById('close-panel-btn').addEventListener('click', closePanel);
   document.getElementById('panel-backdrop').addEventListener('click', closePanel);
@@ -1762,12 +1871,6 @@
     if (refresh) {
       const loader = LOADERS[refresh.dataset.refresh];
       if (loader) loader();
-      return;
-    }
-
-    const copyBtn = e.target.closest('[data-copy-id]');
-    if (copyBtn) {
-      copyUserId(copyBtn);
       return;
     }
 

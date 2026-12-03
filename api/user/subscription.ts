@@ -11,17 +11,44 @@ import {
   getClosedTestQuotaConfig,
   getClosedTestUsage,
 } from '../_utils/closed-test-quota';
+import {
+  insertCancellationFeedback,
+  normalizeCancellationReasons,
+} from '../_utils/cancellation-feedback';
 
 export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ) {
   // Apply security middleware (CORS, headers, OPTIONS handling)
-  if (!applyMiddleware(req, res, ['GET', 'OPTIONS'])) return;
+  if (!applyMiddleware(req, res, ['GET', 'POST', 'OPTIONS'])) return;
 
-  // Require authentication
   const userIdRaw = requireAuth(req, res);
-  if (!userIdRaw) return; // Response already sent by requireAuth
+  if (!userIdRaw) return;
+
+  if (req.method === 'POST') {
+    let body: { reason?: unknown; reasons?: unknown; note?: unknown } = {};
+    try {
+      body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    } catch {
+      return safeErrorResponse(res, 400, 'INVALID_JSON', 'Invalid JSON');
+    }
+
+    const note = String(body.note ?? '').trim().slice(0, 500);
+    const reason = normalizeCancellationReasons(body.reasons ?? body.reason, note);
+    if (!reason) {
+      return safeErrorResponse(res, 400, 'INVALID_REASON', 'Choose a reason or write a note');
+    }
+
+    try {
+      const savedUserId = await insertCancellationFeedback(userIdRaw, reason, note || null);
+      if (!savedUserId) return safeErrorResponse(res, 404, 'USER_NOT_FOUND', 'User not found');
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('[cancellation-feedback]', err);
+      return safeErrorResponse(res, 500, 'SAVE_FAILED', 'Could not save feedback');
+    }
+  }
 
   const debug = req.query.debug === '1' || req.query.debug === 'true';
 

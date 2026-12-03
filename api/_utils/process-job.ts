@@ -34,6 +34,7 @@ import {
   BLANK_OUTPUT_CODE,
   validateOutputImageUrl,
 } from './output-validation';
+import { archiveJobOutput } from './drive-archive';
 
 const targetUrl = process.env.TARGET_API_URL;
 const targetApiKey = process.env.TARGET_API_KEY;
@@ -236,6 +237,7 @@ export async function processJob(job: JobRow): Promise<void> {
        error_message = NULL, completed_at = NOW() WHERE id = $4`,
       ['completed', outputUrl, replicateId, job.id]
     );
+    await archiveJobOutput(job.id);
     return;
   }
 

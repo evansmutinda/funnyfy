@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FunnyFy Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
     (function () {
       var saved = localStorage.getItem('admin_theme');
@@ -14,96 +17,102 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       color-scheme: dark;
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-      --bg: #0b0f14;
-      --surface: #131a24;
-      --surface-2: #1a2332;
-      --surface-3: #212d3d;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #e8edf5;
-      --muted: #8b9cb3;
-      --accent: #6366f1;
-      --accent-hover: #818cf8;
-      --accent-soft: rgba(99, 102, 241, 0.18);
-      --sidebar: #080b10;
-      --sidebar-text: #7d8da6;
-      --sidebar-active: #f1f5f9;
-      --green: #34d399;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --red: #f87171;
-      --red-soft: rgba(239, 68, 68, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --green-text: #6ee7b7;
-      --red-text: #fca5a5;
-      --amber-text: #fcd34d;
-      --gray-text: #94a3b8;
-      --indigo-text: #a5b4fc;
-      --sidebar-line: rgba(255, 255, 255, 0.06);
-      --sidebar-hover: rgba(255, 255, 255, 0.06);
-      --nav-section: #4b5a70;
-      --nav-hover: #cbd5e1;
-      --topbar: rgba(19, 26, 36, 0.82);
-      --row-hover: rgba(255, 255, 255, 0.03);
-      --ghost-hover: rgba(255, 255, 255, 0.06);
-      --well: #0b1220;
-      --placeholder: #5c6b82;
-      --on-accent: #fff;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #141415;
+      --surface: #19191b;
+      --surface-2: #232325;
+      --surface-3: #232325;
+      --border: rgba(237, 237, 237, 0.08);
+      --border-strong: rgba(237, 237, 237, 0.14);
+      --text: #ededed;
+      --secondary: #a1a1a6;
+      --muted: #85858b;
+      --accent: #f0b429;
+      --accent-ink: #1a1408;
+      --sidebar: #0f0f10;
+      --sidebar-text: #a1a1a6;
+      --sidebar-active: #ededed;
+      --green: #4cc38a;
+      --green-soft: rgba(76, 195, 138, 0.14);
+      --red: #e5484d;
+      --red-soft: rgba(229, 72, 77, 0.14);
+      --amber: #d4920a;
+      --amber-soft: rgba(212, 146, 10, 0.14);
+      --green-text: #4cc38a;
+      --red-text: #e5484d;
+      --amber-text: #f0b429;
+      --gray-text: #a1a1a6;
+      --indigo-text: #ededed;
+      --sidebar-line: rgba(237, 237, 237, 0.08);
+      --sidebar-hover: #232325;
+      --nav-hover: #ededed;
+      --topbar: #141415;
+      --row-hover: rgba(237, 237, 237, 0.04);
+      --ghost-hover: #232325;
+      --well: #0f0f10;
+      --placeholder: #85858b;
+      --on-accent: #1a1408;
+      --btn-primary: #ededed;
+      --btn-primary-text: #141415;
+      --btn-primary-hover: #ffffff;
       --radius: 12px;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     html[data-theme="light"] {
       color-scheme: light;
-      --bg: #c5d0e0;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --surface-2: #e4ebf3;
-      --surface-3: #d5dfeb;
-      --border: #9aadc4;
-      --border-strong: #6d829c;
-      --text: #0b1220;
-      --muted: #334155;
-      --accent: #3730a3;
-      --accent-hover: #312e81;
-      --accent-soft: rgba(55, 48, 163, 0.14);
-      --sidebar: #f8fafc;
-      --sidebar-text: #1e293b;
-      --sidebar-active: #1e1b4b;
-      --green: #047857;
-      --green-soft: rgba(4, 120, 87, 0.16);
-      --red: #b91c1c;
-      --red-soft: rgba(185, 28, 28, 0.12);
-      --amber: #b45309;
-      --amber-soft: rgba(180, 83, 9, 0.16);
-      --green-text: #065f46;
-      --red-text: #991b1b;
-      --amber-text: #92400e;
-      --gray-text: #1e293b;
-      --indigo-text: #312e81;
-      --sidebar-line: #9aadc4;
-      --sidebar-hover: rgba(15, 23, 42, 0.07);
-      --nav-section: #475569;
-      --nav-hover: #0b1220;
-      --topbar: #ffffff;
-      --row-hover: rgba(15, 23, 42, 0.06);
-      --ghost-hover: rgba(15, 23, 42, 0.07);
-      --well: #d5dfeb;
-      --placeholder: #52657a;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.1), 0 10px 24px rgba(15, 23, 42, 0.1);
+      --surface-2: #f4f4f5;
+      --surface-3: #f4f4f5;
+      --border: rgba(23, 23, 23, 0.08);
+      --border-strong: rgba(23, 23, 23, 0.14);
+      --text: #171717;
+      --secondary: #525252;
+      --muted: #737373;
+      --accent: #8a5a00;
+      --accent-ink: #1a1408;
+      --sidebar: #f4f4f5;
+      --sidebar-text: #525252;
+      --sidebar-active: #171717;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --amber: #8a5a00;
+      --amber-soft: rgba(138, 90, 0, 0.1);
+      --green-text: #16a34a;
+      --red-text: #dc2626;
+      --amber-text: #8a5a00;
+      --gray-text: #525252;
+      --indigo-text: #171717;
+      --sidebar-line: rgba(23, 23, 23, 0.08);
+      --sidebar-hover: #ffffff;
+      --nav-hover: #171717;
+      --topbar: #fafafa;
+      --row-hover: rgba(23, 23, 23, 0.04);
+      --ghost-hover: #f4f4f5;
+      --well: #f4f4f5;
+      --placeholder: #737373;
+      --on-accent: #ffffff;
+      --btn-primary: #171717;
+      --btn-primary-text: #fafafa;
+      --btn-primary-hover: #000000;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'IBM Plex Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 20px;
       -webkit-font-smoothing: antialiased;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .layout { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 232px;
+      width: 240px;
       background: var(--sidebar);
       display: flex;
       flex-direction: column;
@@ -113,67 +122,94 @@
       border-right: 1px solid var(--sidebar-line);
     }
     .sidebar-logo {
-      padding: 22px 20px 18px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 24px 16px 16px;
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 1;
+      letter-spacing: 0;
       color: var(--sidebar-active);
       border-bottom: 1px solid var(--sidebar-line);
     }
-    .sidebar-logo span { color: var(--accent-hover); font-weight: 800; }
-    .sidebar nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+    .sprocket { color: var(--accent); flex-shrink: 0; }
+    .sidebar nav { flex: 1 1 auto; min-height: 0; padding: 8px; overflow-y: auto; }
     .nav-section {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--nav-section);
-      padding: 12px 12px 6px;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--muted);
+      padding: 0 12px;
+      margin: 24px 0 8px;
+      line-height: 16px;
     }
+    .sidebar nav > .nav-section:first-child { margin-top: 8px; }
     .nav-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
+      gap: 8px;
+      height: 32px;
+      padding: 0 12px;
       border-radius: 8px;
       cursor: pointer;
       color: var(--sidebar-text);
-      font-weight: 500;
-      font-size: 13px;
+      font-weight: 400;
+      font-size: 14px;
       margin-bottom: 2px;
-      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
       user-select: none;
     }
     @media (hover: hover) and (pointer: fine) {
       .nav-item:hover { background: var(--sidebar-hover); color: var(--nav-hover); }
     }
-    .nav-item.active { background: var(--accent-soft); color: var(--sidebar-active); }
+    .nav-item.active {
+      background: var(--surface-2);
+      color: var(--sidebar-active);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
     .nav-dot {
-      width: 6px; height: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 0;
+      background: transparent;
+      opacity: 1;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .nav-dot::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: currentColor;
-      opacity: .35;
-      flex-shrink: 0;
+      opacity: 0.35;
     }
-    .nav-item.active .nav-dot { opacity: 1; background: var(--accent-hover); }
-    .sidebar-footer { padding: 12px 10px 16px; border-top: 1px solid var(--sidebar-line); }
+    .nav-item.active .nav-dot::after { opacity: 1; background: var(--accent); }
+    .sidebar-footer { padding: 12px 8px 16px; border-top: 1px solid var(--sidebar-line); }
 
-    .main { margin-left: 232px; flex: 1; min-width: 0; }
+    .main { margin-left: 240px; flex: 1; min-width: 0; }
     .topbar {
       background: var(--topbar);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+      min-height: 64px;
+      padding: 16px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 10;
-      backdrop-filter: blur(12px);
     }
-    .topbar-title { font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
-    .topbar-right { display: flex; align-items: center; gap: 12px; }
-    .content { padding: 28px; max-width: 1280px; }
+    .topbar-title { font-weight: 500; font-size: 20px; letter-spacing: 0; line-height: 1.2; }
+    .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .content { padding: 32px; max-width: 1440px; }
     .page { display: none; }
     .page.active { display: block; }
 
@@ -181,20 +217,20 @@
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 16px;
     }
     .badge-green { background: var(--green-soft); color: var(--green-text); }
     .badge-red { background: var(--red-soft); color: var(--red-text); }
     .badge-amber { background: var(--amber-soft); color: var(--amber-text); }
-    tr.row-trial td { background: var(--amber-soft); }
-    tr.row-trial td:first-child { font-weight: 600; color: var(--amber-text); }
-    .badge-gray { background: rgba(148, 163, 184, 0.12); color: var(--gray-text); }
-    .badge-indigo { background: var(--accent-soft); color: var(--indigo-text); }
+    tr.row-trial td:first-child { color: var(--secondary); }
+    .badge-gray { background: var(--surface-2); color: var(--secondary); }
+    .badge-indigo { background: var(--surface-2); color: var(--text); }
 
-    .alerts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .alerts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
     .alerts:empty { display: none; margin: 0; }
     .alert {
       display: flex;
@@ -204,76 +240,55 @@
       border-radius: var(--radius);
       border: 1px solid var(--border);
       background: var(--surface);
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(6px);
-      animation: alertIn 220ms var(--ease-out) forwards;
     }
     .alert-warn { border-color: rgba(251, 191, 36, 0.28); background: rgba(251, 191, 36, 0.08); }
     .alert-danger { border-color: rgba(248, 113, 113, 0.28); background: rgba(239, 68, 68, 0.1); }
     .alert-ok { border-color: rgba(74, 222, 128, 0.28); background: rgba(16, 185, 129, 0.08); }
-    .alert-title { font-weight: 600; font-size: 13px; }
-    .alert-body { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    @keyframes alertIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .alert { animation: none; opacity: 1; transform: none; }
-      .stat { animation: none !important; opacity: 1 !important; transform: none !important; }
-    }
+    .alert-title { font-weight: 500; font-size: 14px; }
+    .alert-body { font-size: 13px; color: var(--secondary); margin-top: 4px; }
 
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
       align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .stat {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      min-height: 92px;
-      opacity: 0;
-      transform: translateY(8px);
-      animation: statIn 240ms var(--ease-out) forwards;
-    }
-    .stats-row .stat:nth-child(1) { animation-delay: 0ms; }
-    .stats-row .stat:nth-child(2) { animation-delay: 40ms; }
-    .stats-row .stat:nth-child(3) { animation-delay: 80ms; }
-    .stats-row .stat:nth-child(4) { animation-delay: 120ms; }
-    .stats-row .stat:nth-child(5) { animation-delay: 160ms; }
-    .stats-row .stat:nth-child(6) { animation-delay: 200ms; }
-    .stats-row .stat:nth-child(7) { animation-delay: 240ms; }
-    .stats-row .stat:nth-child(8) { animation-delay: 280ms; }
-    @keyframes statIn {
-      to { opacity: 1; transform: translateY(0); }
+      min-height: 96px;
     }
     .stat-label {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-      font-weight: 600;
-      line-height: 1.35;
-      min-height: 2.7em; /* reserve 2 lines so wrapped labels don't shift values */
+      text-transform: none;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+      font-weight: 400;
+      line-height: 16px;
     }
     .stat-value {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 28px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      line-height: 1;
       color: var(--text);
       white-space: nowrap;
       margin-top: auto;
     }
-    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card {
@@ -281,106 +296,120 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
+      margin-bottom: 16px;
     }
     .card-head {
-      padding: 14px 20px;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
+      background: transparent;
     }
-    .card-head h3 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .card-head h3 { font-size: 14px; font-weight: 500; letter-spacing: 0; }
     .card-note {
-      padding: 14px 20px;
-      font-size: 12px;
-      color: var(--muted);
+      padding: 16px 20px;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--secondary);
       border-top: 1px solid var(--border);
-      background: var(--surface-2);
+      background: transparent;
     }
 
     table { width: 100%; border-collapse: collapse; }
     th {
-      padding: 10px 16px;
+      padding: 12px 16px;
       text-align: left;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 400;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: var(--surface-2);
+      text-transform: none;
+      letter-spacing: 0;
+      background: transparent;
       border-bottom: 1px solid var(--border);
     }
-    td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
     /* Flex on <td> breaks row border alignment — wrap buttons instead */
     td.cell-actions .cell-actions-inner {
       display: flex;
-      gap: 4px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      min-height: 28px;
+      min-height: 32px;
     }
     tr:last-child td { border-bottom: none; }
     @media (hover: hover) and (pointer: fine) {
       tbody tr:hover td { background: var(--row-hover); }
     }
-    .mono { font-family: ui-monospace, 'SF Mono', monospace; font-size: 12px; }
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
 
     .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .users-count { font-size: 13px; color: var(--secondary); margin-left: auto; text-align: right; white-space: nowrap; }
+    .gate-form { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 4px; }
+    .gate-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--secondary); }
+    .gate-form input { width: 100%; }
     input[type=text], select {
-      padding: 8px 11px;
+      min-height: 36px;
+      height: auto;
+      padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 14px;
+      font-family: inherit;
       outline: none;
       background: var(--surface-2);
       color: var(--text);
-      transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+      transition: border-color 160ms var(--ease-out);
     }
     input[type=text]::placeholder, textarea::placeholder { color: var(--placeholder); }
-    input[type=text]:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
-    }
+    input[type=text]:focus, select:focus { border-color: var(--accent); }
 
     .btn {
-      padding: 8px 14px;
+      height: 36px;
+      padding: 0 16px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
       border: none;
-      transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out), background-color 140ms var(--ease-out);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
     }
-    .btn:active { transform: scale(0.97); }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
     @media (hover: hover) and (pointer: fine) {
-      .btn-primary:hover { background: var(--accent-hover); }
-      .btn-danger:hover { background: #ef4444; }
-      .btn-success:hover { background: #10b981; }
-      .btn-ghost:hover { background: var(--ghost-hover); border-color: var(--border-strong); }
+      .btn-primary:hover { background: var(--btn-primary-hover); }
+      .btn-danger:hover { background: var(--red-text); }
+      .btn-success:hover { background: var(--green-text); }
+      .btn-ghost:hover { background: var(--ghost-hover); }
     }
-    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary { background: var(--btn-primary); color: var(--btn-primary-text); }
     .btn-danger { background: var(--red); color: #fff; }
-    .btn-success { background: var(--green); color: #fff; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-success { background: var(--green); color: #141415; }
+    html[data-theme="light"] .btn-success { color: #ffffff; }
+    .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
     .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .logout-btn {
       width: 100%;
+      height: 36px;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--sidebar-text);
-      padding: 8px 12px;
+      padding: 0 12px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 13px;
-      transition: transform 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+      font-size: 14px;
+      font-family: inherit;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
     }
-    .logout-btn:active { transform: scale(0.97); }
     @media (hover: hover) and (pointer: fine) {
-      .logout-btn:hover { color: var(--red-text); border-color: var(--red); }
+      .logout-btn:hover { color: var(--red-text); border-color: var(--border-strong); background: var(--ghost-hover); }
     }
 
     .pagination { display: flex; gap: 8px; align-items: center; padding: 12px 16px; }
@@ -399,98 +428,97 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      letter-spacing: 0;
+      height: 28px;
+      padding: 0 12px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
     }
-    .currency-toggle button:active { transform: scale(0.97); }
     .currency-toggle button.active {
-      background: var(--accent-soft);
-      color: var(--indigo-text);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
     }
     @media (hover: hover) and (pointer: fine) {
       .currency-toggle button:not(.active):hover { color: var(--text); }
     }
 
+    .cap-block { padding: 24px 20px 20px; }
+    .cap-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 20px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
     .cap-track {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 4px;
       overflow: hidden;
-      margin-top: 10px;
+      margin-top: 16px;
     }
     .cap-fill {
       height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), #818cf8);
+      border-radius: 4px;
+      background: var(--accent);
       transform-origin: left center;
       transform: scaleX(0);
-      transition: transform 220ms var(--ease-out);
+      transition: transform 300ms var(--ease-out);
     }
-    .cap-fill.warn { background: linear-gradient(90deg, var(--amber), #fbbf24); }
-    .cap-fill.danger { background: linear-gradient(90deg, var(--red), #f87171); }
+    .cap-fill.warn { background: var(--amber); }
+    .cap-fill.danger { background: var(--red); }
 
     .finance-hero {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
       align-items: stretch;
-      gap: 14px;
-      margin-bottom: 20px;
-      overflow-x: auto;
-      scrollbar-width: thin;
+      gap: 16px;
+      margin-bottom: 32px;
     }
-    .finance-hero .finance-card {
-      flex: 1 1 auto;
-      min-width: max(140px, min-content);
-    }
-    .growth-hero .finance-card {
-      min-width: max(120px, min-content);
+    .growth-hero { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    @media (max-width: 1100px) {
+      .growth-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 768px) {
-      .finance-hero {
-        flex-wrap: wrap;
-        overflow-x: visible;
-      }
-      .finance-hero .finance-card {
-        flex: 1 1 calc(50% - 7px);
-        min-width: 140px;
-      }
-      .growth-hero .finance-card {
-        flex: 1 1 calc(50% - 7px);
-      }
+      .finance-hero, .growth-hero { grid-template-columns: 1fr 1fr; }
+      .content, .topbar { padding-left: 16px; padding-right: 16px; }
     }
     .finance-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: var(--shadow);
     }
-    .finance-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .finance-card .label { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400; line-height: 16px; }
     .finance-card .value {
-      font-size: clamp(22px, 2.4vw, 32px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-top: 6px;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 32px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      margin-top: 12px;
       white-space: nowrap;
-      line-height: 1.15;
+      line-height: 1;
     }
-    .finance-card .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+    .finance-card .hint { font-size: 13px; color: var(--secondary); margin-top: 8px; line-height: 20px; }
 
     .placeholder-block {
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-      padding: 32px 24px;
-      text-align: center;
-      color: var(--muted);
-      background: var(--surface-2);
+      padding: 24px;
+      text-align: left;
+      color: var(--secondary);
+      background: var(--surface);
     }
-    .placeholder-block strong { display: block; color: var(--text); margin-bottom: 6px; font-size: 14px; }
+    .placeholder-block strong { display: block; color: var(--text); margin-bottom: 8px; font-size: 14px; font-weight: 500; }
 
     .detail-backdrop {
       position: fixed; inset: 0;
@@ -510,20 +538,9 @@
       overflow-y: auto;
       transform: translateX(100%);
       transition: transform 220ms var(--ease-out);
-      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
-    }
-    .detail-panel.open { transform: translateX(0); }
-    .detail-panel.full {
-      left: 0;
-      width: 100%;
-      border-left: none;
       box-shadow: none;
     }
-    .detail-panel.full .panel-body {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 28px 32px 48px;
-    }
+    .detail-panel.open { transform: translateX(0); }
     .panel-head {
       padding: 16px 20px;
       border-bottom: 1px solid var(--border);
@@ -540,28 +557,19 @@
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      padding: 9px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--border);
     }
     .field-label { color: var(--muted); font-size: 13px; flex-shrink: 0; }
     .field-value { font-size: 13px; font-weight: 500; text-align: right; word-break: break-all; }
     .panel-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-    .users-count {
-      margin-left: auto;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .id-cell { display: flex; align-items: center; gap: 8px; }
-    .copy-id-btn { padding: 2px 8px; font-size: 11px; }
     .section-title {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 400;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin: 20px 0 10px;
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 24px 0 8px;
     }
     .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
     .media-grid figure { margin: 0; }
@@ -606,7 +614,7 @@
       display: inline-block;
       width: 16px; height: 16px;
       border: 2px solid var(--border-strong);
-      border-top-color: var(--accent);
+      border-top-color: var(--secondary);
       border-radius: 50%;
       animation: spin .55s linear infinite;
     }
@@ -628,7 +636,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="sidebar-logo"><span>Funny</span>Fy Admin</div>
+    <div class="sidebar-logo"><svg class="sprocket" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.25" y="1.25" width="13.5" height="13.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="4.5" r="0.9" fill="currentColor"/><circle cx="11.5" cy="4.5" r="0.9" fill="currentColor"/><circle cx="4.5" cy="11.5" r="0.9" fill="currentColor"/><circle cx="11.5" cy="11.5" r="0.9" fill="currentColor"/></svg>FunnyFy</div>
     <nav id="sidebar-nav">
       <div class="nav-section">Monitor</div>
       <div class="nav-item active" data-page="overview"><span class="nav-dot"></span> Overview</div>
@@ -639,6 +647,7 @@
       <div class="nav-item" data-page="finance"><span class="nav-dot"></span> Finance</div>
       <div class="nav-item" data-page="growth"><span class="nav-dot"></span> Growth</div>
       <div class="nav-item" data-page="users"><span class="nav-dot"></span> Users</div>
+      <div class="nav-item" data-page="cancellations"><span class="nav-dot"></span> Cancellations</div>
       <div class="nav-section">Operations</div>
       <div class="nav-item" data-page="jobs"><span class="nav-dot"></span> Jobs</div>
       <div class="nav-item" data-page="styles"><span class="nav-dot"></span> Styles</div>
@@ -671,26 +680,26 @@
       <div class="page active" id="page-overview">
         <div class="alerts" id="overview-alerts"></div>
         <div class="stats-row" id="overview-stats">
-          <div class="stat"><div class="stat-label">Total Users</div><div class="stat-value" id="ov-users">—</div></div>
-          <div class="stat"><div class="stat-label">New Today</div><div class="stat-value" id="ov-new-today">—</div></div>
-          <div class="stat"><div class="stat-label">New This Week</div><div class="stat-value" id="ov-new-week">—</div></div>
-          <div class="stat"><div class="stat-label">Active Subs</div><div class="stat-value" id="ov-active">—</div></div>
-          <div class="stat"><div class="stat-label">List-price MRR</div><div class="stat-value" id="ov-mrr">—</div></div>
-          <div class="stat"><div class="stat-label">Jobs Today</div><div class="stat-value" id="ov-jobs-today">—</div></div>
+          <div class="stat"><div class="stat-label">Total users</div><div class="stat-value" id="ov-users">—</div></div>
+          <div class="stat"><div class="stat-label">New today</div><div class="stat-value" id="ov-new-today">—</div></div>
+          <div class="stat"><div class="stat-label">New this week</div><div class="stat-value" id="ov-new-week">—</div></div>
+          <div class="stat"><div class="stat-label">Active subs</div><div class="stat-value" id="ov-active">—</div></div>
+          <div class="stat"><div class="stat-label">MRR, estimated</div><div class="stat-value" id="ov-mrr">—</div></div>
+          <div class="stat"><div class="stat-label">Jobs today</div><div class="stat-value" id="ov-jobs-today">—</div></div>
           <div class="stat"><div class="stat-label">Infringements</div><div class="stat-value" id="ov-infringements">—</div></div>
           <div class="stat"><div class="stat-label">Banned</div><div class="stat-value" id="ov-banned">—</div></div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-head"><h3>Users by Tier & Status</h3></div>
+            <div class="card-head"><h3>Users by tier and status</h3></div>
             <table>
               <thead><tr><th>Tier</th><th>Status</th><th>Count</th></tr></thead>
               <tbody id="tier-table"><tr><td colspan="3" class="empty"><span class="spinner"></span></td></tr></tbody>
             </table>
           </div>
           <div class="card">
-            <div class="card-head"><h3>Jobs Last 7 Days</h3></div>
+            <div class="card-head"><h3>Jobs, last 7 days</h3></div>
             <table>
               <thead><tr><th>Date</th><th>Done</th><th>Failed</th></tr></thead>
               <tbody id="jobs-trend"><tr><td colspan="3" class="empty"><span class="spinner"></span></td></tr></tbody>
@@ -716,7 +725,7 @@
 
       <div class="page" id="page-system">
         <div class="card-note" style="margin-bottom:16px">
-          Read-only. These values come from this deployment’s environment. Change them in Vercel, then redeploy.
+          Deployment and closed testing come from this deployment’s environment. App version gates are saved from this page.
         </div>
         <div class="grid-2">
           <div class="card">
@@ -752,16 +761,23 @@
           <div class="card">
             <div class="card-head">
               <h3>App version gates</h3>
-              <button class="btn btn-ghost btn-sm" type="button" data-refresh="system">Refresh</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="sys-version-save">Save</button>
             </div>
-            <table>
-              <tbody>
-                <tr><td>Latest (soft nudge)</td><td id="sys-latest">—</td></tr>
-                <tr><td>Minimum required (blocking)</td><td id="sys-min-required">—</td></tr>
-                <tr><td>Catalog minimum</td><td id="sys-min-catalog">—</td></tr>
-                <tr><td>Store URL</td><td id="sys-store" class="mono">—</td></tr>
-              </tbody>
-            </table>
+            <form class="gate-form" id="sys-version-form">
+              <label>Latest (soft nudge)
+                <input id="sys-latest" type="text" inputmode="decimal" placeholder="1.2.0" autocomplete="off">
+              </label>
+              <label>Minimum required (blocking)
+                <input id="sys-min-required" type="text" inputmode="decimal" placeholder="Blank = off" autocomplete="off">
+              </label>
+              <label>Catalog minimum
+                <input id="sys-min-catalog" type="text" inputmode="decimal" placeholder="Blank = off" autocomplete="off">
+              </label>
+              <label>Store URL
+                <input id="sys-store" type="url" placeholder="https://play.google.com/…" autocomplete="off">
+              </label>
+            </form>
+            <div class="card-note" id="sys-version-note">Blank version turns that gate off, including when Vercel still has a value. Blank store URL keeps the deployment default. Phones pick this up within a minute.</div>
           </div>
           <div class="card">
             <div class="card-head">
@@ -782,44 +798,42 @@
       <div class="page" id="page-finance">
         <div class="finance-hero">
           <div class="finance-card">
-            <div class="label">Collected this month</div>
-            <div class="value" id="fin-collected">—</div>
-            <div class="hint" id="fin-collected-hint">Play charges recorded this month</div>
+            <div class="label">MRR, estimated</div>
+            <div class="value" id="fin-mrr">—</div>
+            <div class="hint" id="fin-subs-hint">Active paid subscriptions</div>
           </div>
           <div class="finance-card">
-            <div class="label">Last month</div>
-            <div class="value" id="fin-last-month">—</div>
-            <div class="hint" id="fin-last-hint">Prior month, including tests</div>
+            <div class="label">Cost this month</div>
+            <div class="value" id="fin-cost-mtd">—</div>
+            <div class="hint" id="fin-margin-hint">Replicate inference spend</div>
           </div>
           <div class="finance-card">
-            <div class="label">Net this month</div>
+            <div class="label">Estimated net</div>
             <div class="value" id="fin-net">—</div>
-            <div class="hint" id="fin-net-hint">Collected after the store fee, minus generation cost</div>
+            <div class="hint" id="fin-net-hint">MRR minus month-to-date costs</div>
           </div>
         </div>
 
         <div class="stats-row" style="grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-bottom: 20px;">
-          <div class="stat"><div class="stat-label">Active subs</div><div class="stat-value" id="fin-active" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">List-price MRR</div><div class="stat-value" id="fin-mrr" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">Cost MTD</div><div class="stat-value" id="fin-cost-mtd" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">After ~15% fee</div><div class="stat-value" id="fin-store-net" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">Gens MTD</div><div class="stat-value" id="fin-gens-total" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="fin-gens-done" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">Failed ($0)</div><div class="stat-value" id="fin-gens-failed" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">No-plan cost MTD</div><div class="stat-value" id="fin-trial-cost" style="font-size:22px">—</div></div>
+          <div class="stat"><div class="stat-label">Gens this month</div><div class="stat-value" id="fin-gens-total">—</div></div>
+          <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="fin-gens-done">—</div></div>
+          <div class="stat"><div class="stat-label">Failed, $0</div><div class="stat-value" id="fin-gens-failed">—</div></div>
+          <div class="stat"><div class="stat-label">No-plan cost</div><div class="stat-value" id="fin-trial-cost">—</div></div>
+          <div class="stat"><div class="stat-label">Store cash</div><div class="stat-value" id="fin-store">—</div></div>
+          <div class="stat"><div class="stat-label">After the 15% fee</div><div class="stat-value" id="fin-store-net">—</div></div>
         </div>
 
         <div class="card">
           <div class="card-head"><h3>Month economics by user tier</h3></div>
           <table>
-            <thead><tr><th>Tier</th><th>Active subs</th><th>List price</th><th>Gens MTD</th><th>Gen cost MTD</th></tr></thead>
+            <thead><tr><th>Tier</th><th>Active subs</th><th>Revenue</th><th>Gens this month</th><th>Cost</th></tr></thead>
             <tbody id="fin-economics-table"><tr><td colspan="5" class="empty"><span class="spinner"></span></td></tr></tbody>
           </table>
-          <div class="card-note">List price rounds each active Starter, Popular, or Pro to $5, $10, or $25. It is not the amount Play collected. No-plan rows have no subscription price.</div>
+          <div class="card-note">No-plan rows are accounts without Starter, Popular, or Pro. They have $0 subscription revenue. MRR is estimated from active subs at tier price.</div>
         </div>
 
         <div class="card">
-          <div class="card-head"><h3>Generation cost by model (MTD)</h3></div>
+          <div class="card-head"><h3>Generation cost by model</h3></div>
           <table>
             <thead><tr><th>Model</th><th>Done</th><th>Failed</th><th>Unit cost</th><th>Total cost</th></tr></thead>
             <tbody id="fin-model-table"><tr><td colspan="5" class="empty"><span class="spinner"></span></td></tr></tbody>
@@ -829,11 +843,11 @@
 
         <div class="card">
           <div class="card-head">
-            <h3>Today's Spend vs Cap</h3>
+            <h3>Today's spend against the cap</h3>
             <span id="fin-cap-badge" class="badge badge-gray">—</span>
           </div>
-          <div style="padding: 16px 20px">
-            <div style="display:flex;justify-content:space-between;font-size:13px">
+          <div class="cap-block">
+            <div class="cap-meta">
               <span id="fin-today-cost">—</span>
               <span id="fin-today-cap" style="color:var(--muted)">—</span>
             </div>
@@ -843,14 +857,14 @@
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-head"><h3>Revenue by Tier</h3></div>
+            <div class="card-head"><h3>Revenue by tier</h3></div>
             <table>
               <thead><tr><th>Tier</th><th>Active</th><th>Unit</th><th>Subtotal</th></tr></thead>
               <tbody id="fin-revenue-table"><tr><td colspan="4" class="empty"><span class="spinner"></span></td></tr></tbody>
             </table>
           </div>
           <div class="card">
-            <div class="card-head"><h3>Spend Last 7 Days</h3><button class="btn btn-ghost btn-sm" type="button" data-refresh="finance">Refresh</button></div>
+            <div class="card-head"><h3>Spend, last 7 days</h3><button class="btn btn-ghost btn-sm" type="button" data-refresh="finance">Refresh</button></div>
             <table>
               <thead><tr><th>Date</th><th>Cost</th><th>Jobs</th></tr></thead>
               <tbody id="fin-spend-7"><tr><td colspan="3" class="empty"><span class="spinner"></span></td></tr></tbody>
@@ -860,7 +874,7 @@
         </div>
 
         <div class="card">
-          <div class="card-head"><h3>Spend Last 30 Days</h3></div>
+          <div class="card-head"><h3>Spend, last 30 days</h3></div>
           <table>
             <thead><tr><th>Date</th><th>Cost</th><th>Jobs</th></tr></thead>
             <tbody id="fin-spend-30"><tr><td colspan="3" class="empty"><span class="spinner"></span></td></tr></tbody>
@@ -868,7 +882,10 @@
           <div class="card-note" id="fin-30-total">—</div>
         </div>
 
-        <div class="card-note" id="fin-disclaimer">Collected is the webhook price. Last month stays separate, including test charges. Refunds are not subtracted.</div>
+        <div class="placeholder-block">
+          <strong>Store cash starts with the next purchase</strong>
+          Webhook prices are recorded from this deploy forward. Refunds are not subtracted. Per-style cost is on the Styles page.
+        </div>
       </div>
 
       <div class="page" id="page-growth">
@@ -879,14 +896,14 @@
             <div class="hint" id="gr-mau-hint">Monthly active users</div>
           </div>
           <div class="finance-card">
-            <div class="label">Total Users</div>
+            <div class="label">Total users</div>
             <div class="value" id="gr-total">—</div>
             <div class="hint" id="gr-total-hint">All registered accounts</div>
           </div>
           <div class="finance-card">
-            <div class="label">List-price MRR</div>
+            <div class="label">MRR</div>
             <div class="value" id="gr-mrr">—</div>
-            <div class="hint" id="gr-mrr-hint">Rounded tier prices, not Play cash</div>
+            <div class="hint" id="gr-mrr-hint">Estimated monthly revenue</div>
           </div>
           <div class="finance-card">
             <div class="label">ARR</div>
@@ -894,17 +911,17 @@
             <div class="hint" id="gr-arr-hint">MRR × 12</div>
           </div>
           <div class="finance-card">
-            <div class="label">Churn Rate</div>
+            <div class="label">Churn</div>
             <div class="value" id="gr-churn">—</div>
             <div class="hint" id="gr-churn-hint">Paid subs lost MTD</div>
           </div>
         </div>
 
         <div class="stats-row" style="grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-bottom: 20px;">
-          <div class="stat"><div class="stat-label">Active Paid Subs</div><div class="stat-value" id="gr-active-paid" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">New Users MTD</div><div class="stat-value" id="gr-new-users" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">New Paid MTD</div><div class="stat-value" id="gr-new-paid" style="font-size:22px">—</div></div>
-          <div class="stat"><div class="stat-label">Churned MTD</div><div class="stat-value" id="gr-churned" style="font-size:22px">—</div></div>
+          <div class="stat"><div class="stat-label">Active paid</div><div class="stat-value" id="gr-active-paid">—</div></div>
+          <div class="stat"><div class="stat-label">New users</div><div class="stat-value" id="gr-new-users">—</div></div>
+          <div class="stat"><div class="stat-label">New paid</div><div class="stat-value" id="gr-new-paid">—</div></div>
+          <div class="stat"><div class="stat-label">Churned</div><div class="stat-value" id="gr-churned">—</div></div>
         </div>
 
         <div class="grid-2">
@@ -946,7 +963,7 @@
 
       <div class="page" id="page-users">
         <div class="controls">
-          <input type="text" id="user-search" placeholder="Search by ID, email…" style="width:240px">
+          <input type="text" id="user-search" placeholder="Email or user ID" style="width:240px">
           <select id="user-tier">
             <option value="">All tiers</option>
             <option value="trial">No plan</option>
@@ -967,18 +984,32 @@
         </div>
         <div class="card">
           <table>
-            <thead><tr><th>User ID</th><th>Email</th><th>Country</th><th>Tier</th><th>Status</th><th>Usage</th><th>Joined</th><th></th></tr></thead>
-            <tbody id="users-table"><tr><td colspan="8" class="empty"><span class="spinner"></span></td></tr></tbody>
+            <thead><tr><th>User ID</th><th>Email</th><th>Tier</th><th>Status</th><th>Usage</th><th>Joined</th><th></th></tr></thead>
+            <tbody id="users-table"><tr><td colspan="7" class="empty"><span class="spinner"></span></td></tr></tbody>
           </table>
           <div class="pagination" id="users-pagination"></div>
         </div>
       </div>
 
+      <div class="page" id="page-cancellations">
+        <div class="controls">
+          <button class="btn btn-ghost" type="button" data-refresh="cancellations">Refresh</button>
+          <span class="users-count" id="cancel-count"></span>
+        </div>
+        <div class="card" style="padding:14px 16px" id="cancel-counts">No reasons yet</div>
+        <div class="card">
+          <table>
+            <thead><tr><th>When</th><th>Reason</th><th>Note</th><th>User</th></tr></thead>
+            <tbody id="cancel-table"><tr><td colspan="4" class="empty"><span class="spinner"></span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="page" id="page-jobs">
         <div class="controls">
-          <input type="text" id="job-search" placeholder="Job ID…" style="width:160px">
-          <input type="text" id="job-style" placeholder="Style…" style="width:160px">
-          <input type="text" id="job-user" placeholder="User ID…" style="width:180px">
+          <input type="text" id="job-search" placeholder="Job ID" style="width:160px">
+          <input type="text" id="job-style" placeholder="Style" style="width:160px">
+          <input type="text" id="job-user" placeholder="User ID" style="width:180px">
           <select id="job-status">
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
@@ -1019,14 +1050,14 @@
           <div class="stat"><div class="stat-label">Processing</div><div class="stat-value" id="q-processing">—</div></div>
           <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="q-completed">—</div></div>
           <div class="stat"><div class="stat-label">Failed</div><div class="stat-value" id="q-failed">—</div></div>
-          <div class="stat"><div class="stat-label">Queue</div><div class="stat-value" id="q-status" style="font-size:16px">—</div></div>
-          <div class="stat"><div class="stat-label">Avg Wait</div><div class="stat-value" id="q-wait">—</div><div class="stat-sub">seconds</div></div>
-          <div class="stat"><div class="stat-label">Cost Today</div><div class="stat-value" id="q-cost">—</div></div>
-          <div class="stat"><div class="stat-label">Cap Usage</div><div class="stat-value" id="q-cap-pct">—</div></div>
+          <div class="stat"><div class="stat-label">Queue</div><div class="stat-value" id="q-status">—</div></div>
+          <div class="stat"><div class="stat-label">Average wait</div><div class="stat-value" id="q-wait">—</div><div class="stat-sub">seconds</div></div>
+          <div class="stat"><div class="stat-label">Cost today</div><div class="stat-value" id="q-cost">—</div></div>
+          <div class="stat"><div class="stat-label">Cap used</div><div class="stat-value" id="q-cap-pct">—</div></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3>Spending Last 7 Days</h3>
+            <h3>Spending, last 7 days</h3>
             <div style="display:flex;gap:8px;align-items:center;">
               <button class="btn btn-danger btn-sm" type="button" id="q-pause-btn" style="display:none;">Pause queue</button>
               <button class="btn btn-ghost btn-sm" type="button" id="q-resume-op-btn" style="display:none;">Resume operator pause</button>
@@ -1044,10 +1075,10 @@
 
       <div class="page" id="page-moderation">
         <div class="stats-row" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
-          <div class="stat"><div class="stat-label">Total Infringements</div><div class="stat-value" id="mod-total">—</div></div>
+          <div class="stat"><div class="stat-label">Infringements</div><div class="stat-value" id="mod-total">—</div></div>
         </div>
         <div class="card">
-          <div class="card-head"><h3>Recent Infringements</h3><button class="btn btn-ghost btn-sm" type="button" data-refresh="moderation">Refresh</button></div>
+          <div class="card-head"><h3>Recent infringements</h3><button class="btn btn-ghost btn-sm" type="button" data-refresh="moderation">Refresh</button></div>
           <table>
             <thead><tr><th>Image</th><th>Time</th><th>Type</th><th>User</th><th>What flagged</th><th></th></tr></thead>
             <tbody id="moderation-table"><tr><td colspan="6" class="empty"><span class="spinner"></span></td></tr></tbody>
@@ -1070,8 +1101,8 @@
             <option value="admin_queue_pause">Admin queue pause</option>
             <option value="admin_note">Admin note</option>
             <option value="admin_login_denied">Admin login denied</option>
-            <option value="auth_failed">Auth Failed</option>
-            <option value="auth_success">Auth Success</option>
+            <option value="auth_failed">Auth failed</option>
+            <option value="auth_success">Auth success</option>
             <option value="webhook_*">Webhooks</option>
             <option value="webhook_received">Webhook received</option>
             <option value="webhook_processed">Webhook processed</option>
@@ -1100,12 +1131,12 @@
 <div class="detail-backdrop" id="panel-backdrop"></div>
 <div class="detail-panel" id="user-panel">
   <div class="panel-head">
-    <strong id="panel-title">User Detail</strong>
+    <strong id="panel-title">User</strong>
     <button class="btn btn-ghost btn-sm" type="button" id="close-panel-btn">Close</button>
   </div>
   <div class="panel-body" id="user-panel-body">Loading…</div>
 </div>
 
-<script src="/admin/dashboard-page.js?v=20261001g" defer></script>
+<script src="/admin/dashboard-page.js?v=20261126a" defer></script>
 </body>
 </html>

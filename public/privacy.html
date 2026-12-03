@@ -81,7 +81,7 @@
     <header>
       <p class="brand">FunnyFy · EMK Studios</p>
       <h1>Privacy Policy</h1>
-      <p class="meta">Effective date: 2026-08-26 · Last updated: 2026-08-26</p>
+      <p class="meta">Effective date: 2026-08-26 · Last updated: 2026-11-07</p>
       <nav>
         <a href="/terms">Terms and Conditions</a>
         ·
@@ -100,11 +100,12 @@
     <p>We do not ask you to create an account with your name, phone number, or postal address. We collect and process the following categories of information. These categories are intended to align with Google Play Data safety disclosures (for example: Photos, Identifiers, Usage Data, Diagnostics).</p>
 
     <h3>2.1 Photos you upload</h3>
-    <p>When you generate content, you upload a photo (often including a face). That photo is processed to create images. Photos are personal data. We send them to our AI and content-moderation partners solely to provide the service.</p>
+    <p>When you generate content, you upload a photo (often including a face). That photo is processed to create images. Photos are personal data. We send them to our AI and content-moderation partners solely to provide the service. We do not keep the uploaded photo after processing.</p>
+    <p>We save a copy of the finished caricature in a private Google Drive account, in a folder named with your anonymous user ID, so we can review the quality of results. These copies are not published and are not used to train AI models.</p>
     <p><strong>Face images / biometric note:</strong> FunnyFy does not extract, compute, or store facial geometry, face templates, biometric embeddings, or similar biometric identifiers on our systems. We pass the raw image (or a temporary image reference) through to third-party processors (for example Replicate for generation and Sightengine for moderation) to deliver the feature you requested, and we do not build a face-recognition database. Those processors handle the image under their own terms and privacy policies. If laws such as Illinois BIPA, Texas CUBI, or GDPR special-category rules apply to your use, this pass-through processing model is an important part of how the App works — and you should only upload photos you are allowed to use.</p>
 
     <h3>2.2 Anonymous account identifier</h3>
-    <p>On first launch we create a random user ID (UUID) and store it on your device and on our servers. This ID lets us authenticate API requests, track usage quotas, and link your subscription. It is not your legal name.</p>
+    <p>On first launch we create a random user ID (UUID) and store it on your device and on our servers. This ID lets us authenticate API requests, track usage quotas, and link your subscription. We also use it as the folder name for the private review copy of a finished caricature. It is not your legal name.</p>
 
     <h3>2.3 Subscription and purchase information</h3>
     <p>If you subscribe, Google Play and RevenueCat process payment. We receive subscription status, product/tier, renewal or expiration timing, and a RevenueCat / Play-related user identifier. We do not receive your full payment card number.</p>
@@ -144,6 +145,7 @@
     <p>We use the information above to:</p>
     <ul>
       <li>Provide image generation</li>
+      <li>Review the quality of finished caricatures</li>
       <li>Moderate uploads for safety and content-policy compliance</li>
       <li>Authenticate requests and prevent abuse</li>
       <li>Manage subscriptions and enforce monthly quotas</li>
@@ -169,6 +171,7 @@
     <ul>
       <li>Replicate — AI image generation (processes uploaded photos and outputs)</li>
       <li>Sightengine — content moderation of images</li>
+      <li>Google Drive — private storage of finished caricatures for quality review</li>
       <li>RevenueCat — subscription management</li>
       <li>Google Play — in-app purchases and billing</li>
       <li>Supabase — database hosting</li>
@@ -190,7 +193,8 @@
     <h2>8. Data retention</h2>
     <p>We do not operate FunnyFy as a long-term personal photo library. Retention in practice:</p>
     <ul>
-      <li><strong>Uploaded photos / job image references:</strong> used for generation and moderation. We do not extract or keep facial embeddings. Temporary image data and job records may remain associated with a generation job while that job is processed and for a limited operational period afterward; partner-hosted outputs (for example on Replicate) are typically short-lived under the partner’s own expiry rules. We do not promise a single fixed deletion clock in this policy because cleanup depends on job status and provider behaviour — you may request deletion of account-linked data (see section 10).</li>
+      <li><strong>Uploaded photos:</strong> used for generation and moderation, then not kept by us. We do not extract or keep facial embeddings.</li>
+      <li><strong>Finished caricatures:</strong> a copy is kept in our private Google Drive for quality review until we delete it, or until you ask us to delete it. The temporary link from Replicate expires in about 24 hours. You may request deletion of account-linked data (see section 9).</li>
       <li><strong>Account / UUID and usage records:</strong> kept while you use the App; deleted or anonymized on verified request where we are not legally required to keep them.</li>
       <li><strong>Security and rate-limit data (IP, User-Agent, related events):</strong> kept as reasonably necessary for abuse prevention and security. Short-lived rate-limit counters are purged on an ongoing basis; security event logs are not marketed as a permanent archive and may be removed or reduced over time as part of normal operations.</li>
       <li><strong>Subscription and billing-related records:</strong> retained as needed for accounting, tax, chargebacks, and legal compliance (often several years).</li>

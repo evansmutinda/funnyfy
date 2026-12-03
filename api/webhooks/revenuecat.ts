@@ -493,7 +493,9 @@ async function handleRenewal(event: any, eventId: string) {
       subscriptionResult = await query(
         `SELECT s.id, s.user_id, s.tier, s.pending_tier FROM subscriptions s
          JOIN users u ON u.id = s.user_id
-         WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1) AND s.status = 'active'
+         WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1)
+           AND s.status = 'active'
+           AND COALESCE(s.revenuecat_subscription_id, '') NOT LIKE 'admin-grant-%'
          ORDER BY s.created_at DESC LIMIT 1`,
         [appUserId]
       );
@@ -501,7 +503,9 @@ async function handleRenewal(event: any, eventId: string) {
       subscriptionResult = await query(
         `SELECT s.id, s.user_id, s.tier FROM subscriptions s
          JOIN users u ON u.id = s.user_id
-         WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1) AND s.status = 'active'
+         WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1)
+           AND s.status = 'active'
+           AND COALESCE(s.revenuecat_subscription_id, '') NOT LIKE 'admin-grant-%'
          ORDER BY s.created_at DESC LIMIT 1`,
         [appUserId]
       );
@@ -597,7 +601,10 @@ async function handleProductChange(event: any, eventId: string) {
     stableSubId
       ? `SELECT id, user_id, tier FROM subscriptions WHERE revenuecat_subscription_id = $1 AND status = 'active' LIMIT 1`
       : `SELECT s.id, s.user_id, s.tier FROM subscriptions s JOIN users u ON u.id = s.user_id
-         WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1) AND s.status = 'active' ORDER BY s.created_at DESC LIMIT 1`,
+         WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1)
+         AND s.status = 'active'
+         AND COALESCE(s.revenuecat_subscription_id, '') NOT LIKE 'admin-grant-%'
+       ORDER BY s.created_at DESC LIMIT 1`,
     [stableSubId || appUserId]
   );
 
@@ -651,7 +658,10 @@ async function handleCancellation(event: any, eventId: string) {
   if (subscriptionResult.rows.length === 0 && appUserId) {
     subscriptionResult = await query<{ id: string; user_id: string; tier: string }>(
       `SELECT s.id, s.user_id, s.tier FROM subscriptions s JOIN users u ON u.id = s.user_id
-       WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1) AND s.status = 'active' ORDER BY s.created_at DESC LIMIT 1`,
+       WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1)
+         AND s.status = 'active'
+         AND COALESCE(s.revenuecat_subscription_id, '') NOT LIKE 'admin-grant-%'
+       ORDER BY s.created_at DESC LIMIT 1`,
       [appUserId]
     );
   }
@@ -728,7 +738,9 @@ async function findSubscriptionForLifecycleEvent(event: any): Promise<{ id: stri
       `SELECT s.id, s.user_id, s.tier
        FROM subscriptions s
        JOIN users u ON u.id = s.user_id
-       WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1) AND s.status = 'active'
+       WHERE (u.revenuecat_user_id = $1 OR u.id::text = $1)
+         AND s.status = 'active'
+         AND COALESCE(s.revenuecat_subscription_id, '') NOT LIKE 'admin-grant-%'
        ORDER BY s.created_at ASC
        LIMIT 1`,
       [appUserId]
@@ -746,27 +758,52 @@ async function handleExpiration(event: any, eventId: string) {
     return;
   }
 
-  // Mark every active row for this subscriber expired, including older sync_ copies.
+  // Store rows expire. A dashboard grant (admin-grant-*) stays active.
   await query(
     `
       UPDATE subscriptions
       SET status = 'expired',
           updated_at = NOW()
-      WHERE user_id = $1 AND status = 'active'
+      WHERE user_id = $1
+        AND status = 'active'
+        AND COALESCE(revenuecat_subscription_id, '') NOT LIKE 'admin-grant-%'
     `,
     [subscription.user_id]
   );
 
-  // Update user status
-  await query(
+  const grant = await query<{ tier: string }>(
     `
-      UPDATE users
-      SET subscription_status = 'expired',
-          updated_at = NOW()
-      WHERE id = $1
+      SELECT tier
+      FROM subscriptions
+      WHERE user_id = $1
+        AND status = 'active'
+        AND revenuecat_subscription_id LIKE 'admin-grant-%'
+      ORDER BY created_at DESC
+      LIMIT 1
     `,
     [subscription.user_id]
   );
+
+  if (grant.rows[0]) {
+    await query(
+      `
+        UPDATE users
+        SET subscription_tier = $2, subscription_status = 'active', updated_at = NOW()
+        WHERE id = $1
+      `,
+      [subscription.user_id, grant.rows[0].tier]
+    );
+  } else {
+    await query(
+      `
+        UPDATE users
+        SET subscription_status = 'expired',
+            updated_at = NOW()
+        WHERE id = $1
+      `,
+      [subscription.user_id]
+    );
+  }
 
   await logSubscriptionEvent(subscription.id, subscription.user_id, 'expired',
     subscription.tier, subscription.tier, 'active', 'expired', {

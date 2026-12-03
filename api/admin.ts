@@ -22,6 +22,7 @@ import fs from 'fs';
 import path from 'path';
 import jwt from 'jsonwebtoken';
 import { query } from './_utils/db';
+import { listCancellationFeedback, listCancellationFeedbackForUser } from './_utils/cancellation-feedback';
 import { applyMiddleware } from './_utils/middleware';
 import { safeErrorResponse, verifyJWT, getClientIp, setAdminPageSecurityHeaders } from './_utils/security';
 import { getQueueStats } from './_utils/queue-stats';
@@ -465,6 +466,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // ── USERS ──────────────────────────────────────────────────────────────────
+    if (resource === 'cancellations') {
+      const feedback = await listCancellationFeedback(100);
+      return res.status(200).json({ ok: true, rows: feedback.rows, counts: feedback.counts });
+    }
+
     if (resource === 'users') {
       if (req.method === 'POST') {
         const action = req.query.action as string;
@@ -546,8 +552,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             [body.userId]
           );
           if (!before.rows[0]) return safeErrorResponse(res, 404, 'USER_NOT_FOUND');
-          await query(`UPDATE users SET subscription_tier = $1, updated_at = NOW() WHERE id = $2`, [tier, body.userId]);
-          await query(`UPDATE subscriptions SET tier = $1, updated_at = NOW() WHERE user_id = $2 AND status = 'active'`, [tier, body.userId]);
+          await query(
+            `UPDATE users
+             SET subscription_tier = $1, subscription_status = 'active', updated_at = NOW()
+             WHERE id = $2`,
+            [tier, body.userId]
+          );
+          const updatedSubs = await query<{ id: string }>(
+            `UPDATE subscriptions
+             SET tier = $1,
+                 current_period_end = CASE
+                   WHEN revenuecat_subscription_id LIKE 'admin-grant-%' THEN NOW() + INTERVAL '1 year'
+                   ELSE current_period_end
+                 END,
+                 updated_at = NOW()
+             WHERE user_id = $2 AND status = 'active'
+             RETURNING id`,
+            [tier, body.userId]
+          );
+          if (updatedSubs.rows.length === 0) {
+            await query(
+              `INSERT INTO subscriptions (
+                 user_id, revenuecat_subscription_id, platform, tier, status,
+                 current_period_start, current_period_end, cancel_at_period_end
+               ) VALUES ($1, $2, 'admin', $3, 'active', NOW(), NOW() + INTERVAL '1 year', FALSE)
+               ON CONFLICT (revenuecat_subscription_id) DO UPDATE
+                 SET status = 'active',
+                     tier = EXCLUDED.tier,
+                     current_period_end = NOW() + INTERVAL '1 year',
+                     cancel_at_period_end = FALSE,
+                     canceled_at = NULL,
+                     updated_at = NOW()`,
+              [body.userId, `admin-grant-${body.userId}`, tier]
+            );
+          }
           await logAdminAction(req, adminId, 'admin_tier', true, {
             reason,
             previousTier: before.rows[0].subscription_tier,
@@ -593,12 +631,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           [userId, cm]
         );
         if (userResult.rows.length === 0) return safeErrorResponse(res, 404, 'USER_NOT_FOUND');
-        const [jobsResult, subResult, infResult, closedUsage, adminNote] = await Promise.all([
+        const [jobsResult, subResult, infResult, closedUsage, adminNote, cancellationFeedback] = await Promise.all([
           query<any>(`SELECT id, style_id, status, priority, created_at, completed_at, error_message FROM jobs WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20`, [userId]),
           query<any>(`SELECT tier, status, platform, current_period_start, current_period_end, cancel_at_period_end, pending_tier FROM subscriptions WHERE user_id = $1 AND status = 'active' ORDER BY created_at DESC LIMIT 1`, [userId]),
           query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM infringements WHERE user_id = $1`, [userId]),
           getClosedTestUsage(userId),
           readUserNote(userId),
+          listCancellationFeedbackForUser(userId).catch(() => []),
         ]);
         const closedConfig = getClosedTestQuotaConfig();
         return res.status(200).json({
@@ -608,6 +647,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           recentJobs: jobsResult.rows,
           infringements: infResult.rows[0]?.count ?? 0,
           adminNote,
+          cancellationFeedback,
           closedTest: {
             enabled: closedConfig.enabled,
             current: closedUsage.current,
@@ -1229,8 +1269,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         },
         appVersion: {
           latestAppVersion: appVersion.latestAppVersion,
+          latestAppVersionCode: appVersion.latestAppVersionCode,
           minAppVersion: appVersion.minAppVersion,
           minRequiredAppVersion: appVersion.minRequiredAppVersion,
+          minRequiredAppVersionCode: appVersion.minRequiredAppVersionCode,
           storeUrl: appVersion.storeUrl,
         },
         spending: {

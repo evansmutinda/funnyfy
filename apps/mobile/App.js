@@ -79,6 +79,7 @@ import {
 } from './utils/usageQuota';
 import {
   getInstalledAppVersion,
+  getInstalledAppVersionCode,
   shouldForceUpdate,
   shouldPromptUpdate,
   shouldShowSoftUpdatePrompt,
@@ -670,13 +671,18 @@ function AppContent() {
 
   const applyUpdatePromptFromServer = useCallback(async (data) => {
     const latest = data?.latestAppVersion || null;
+    const latestCode = data?.latestAppVersionCode ?? null;
     const minRequired = data?.minRequiredAppVersion || null;
+    const minRequiredCode = data?.minRequiredAppVersionCode ?? null;
     const storeUrl = (data?.storeUrl || APP_STORE_LISTING_URL || '').trim();
     const installed = getInstalledAppVersion();
+    const installedCode = getInstalledAppVersionCode();
     const force =
-      data?.forceUpdate === true || shouldForceUpdate(installed, minRequired);
+      data?.forceUpdate === true ||
+      shouldForceUpdate(installed, minRequired, installedCode, minRequiredCode);
     const soft =
-      data?.updateAvailable === true || shouldPromptUpdate(installed, latest);
+      data?.updateAvailable === true ||
+      shouldPromptUpdate(installed, latest, installedCode, latestCode);
 
     if (force) {
       setUpdatePrompt({
@@ -728,8 +734,12 @@ function AppContent() {
     }
     try {
       const installed = getInstalledAppVersion();
+      const installedCode = getInstalledAppVersionCode();
+      const headers = {};
+      if (installed) headers['X-App-Version'] = installed;
+      if (installedCode != null) headers['X-App-Version-Code'] = String(installedCode);
       const res = await fetch(`${API_BASE}/api/styles`, {
-        headers: installed ? { 'X-App-Version': installed } : undefined,
+        headers: Object.keys(headers).length ? headers : undefined,
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();

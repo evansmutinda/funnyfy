@@ -15,6 +15,7 @@ import {
   blankOutputErrorMessage,
   validateOutputImageUrl,
 } from './output-validation';
+import { archiveJobOutput } from './drive-archive';
 
 const targetApiKey = process.env.TARGET_API_KEY;
 const REPLICATE_PREDICTIONS_URL = 'https://api.replicate.com/v1/predictions';
@@ -213,6 +214,7 @@ export async function markJobCompleted(jobId: string, outputUrl: string, replica
     }
   }
   await finalizeJobCost(jobId, styleId, 'completed');
+  await archiveJobOutput(jobId);
 }
 
 export async function markJobFailed(jobId: string, errorMessage: string, replicateId: string | null) {

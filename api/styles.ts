@@ -5,6 +5,7 @@ import {
   buildAppConfigPayload,
   filterStylesForClientVersion,
   resolveClientAppVersion,
+  resolveClientAppVersionCode,
 } from './_utils/app-version';
 import { tryServeSignedStyleRef } from './_utils/serve-style-ref';
 
@@ -15,7 +16,7 @@ const setCors = (res: VercelResponse) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader(
     'Access-Control-Allow-Headers',
-    'Content-Type, Authorization, X-App-Version',
+    'Content-Type, Authorization, X-App-Version, X-App-Version-Code',
   );
 };
 
@@ -45,7 +46,13 @@ export default async function handler(
     req.headers['x-app-version'],
     req.query.appVersion,
   );
-  const appConfig = buildAppConfigPayload(clientVersion);
+  const clientCode = resolveClientAppVersionCode(
+    req.headers['x-app-version-code'],
+    req.query.appVersionCode,
+    req.headers['x-app-version'],
+    req.query.appVersion,
+  );
+  const appConfig = buildAppConfigPayload(clientVersion, clientCode);
 
   // Lightweight config-only response (also served via /api/app-config rewrite).
   if (wantsAppConfigOnly(req)) {
@@ -54,7 +61,7 @@ export default async function handler(
       'public, s-maxage=60, stale-while-revalidate=3600',
     );
     if (allowedOrigin !== '*') {
-      res.setHeader('Vary', 'Origin, X-App-Version');
+      res.setHeader('Vary', 'Origin, X-App-Version, X-App-Version-Code');
     }
     return res.status(200).json({
       ok: true,
@@ -71,9 +78,9 @@ export default async function handler(
     'public, s-maxage=300, stale-while-revalidate=86400'
   );
   if (allowedOrigin !== '*') {
-    res.setHeader('Vary', 'Origin, X-App-Version');
+    res.setHeader('Vary', 'Origin, X-App-Version, X-App-Version-Code');
   } else {
-    res.setHeader('Vary', 'X-App-Version');
+    res.setHeader('Vary', 'X-App-Version, X-App-Version-Code');
   }
 
   // Return styles (prompts and style-ref paths stay on the server)
