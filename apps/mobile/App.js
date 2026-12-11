@@ -40,7 +40,6 @@ import NetworkProvider, { useNetwork } from './components/NetworkProvider';
 import GalleryScreen from './screens/GalleryScreen';
 import MenuScreen from './screens/MenuScreen';
 import UsageScreen from './screens/UsageScreen';
-import InfoScreen from './screens/InfoScreen';
 import StyleScreen from './screens/StyleScreen';
 import AppSplash from './components/AppSplash';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -65,8 +64,8 @@ import {
 import { DARK_BG } from './constants/theme';
 import {
   API_BASE,
-  PRIVACY_POLICY_TEXT,
-  TERMS_TEXT,
+  PRIVACY_POLICY_URL,
+  TERMS_URL,
   SUPPORT_EMAIL,
   APP_STORE_LISTING_URL,
 } from './constants';
@@ -859,6 +858,7 @@ function AppContent() {
     if (!subscriptionInfo) return;
     if (subscriptionInfo.subscription) return;
     if (subscriptionInfo.closedTesting) return;
+    if (subscriptionInfo.reviewerUnlock) return;
     if (launchPaywallShownRef.current) return;
     launchPaywallShownRef.current = true;
     setScreen('subscription');
@@ -1710,8 +1710,23 @@ function AppContent() {
     setScreen('style');
   }, []);
 
+  // Legal pages live on the website, so open them in the browser.
+  const openLegalPage = useCallback((url) => {
+    Linking.openURL(url).catch(() => {
+      showToast('Link', 'Could not open the page.', 'error');
+    });
+  }, [showToast]);
+
   const handleMenuSelect = useCallback((id) => {
     setRestyleMode(false);
+    if (id === 'privacy') {
+      openLegalPage(PRIVACY_POLICY_URL);
+      return;
+    }
+    if (id === 'terms') {
+      openLegalPage(TERMS_URL);
+      return;
+    }
     if (id === 'contact') {
       openContactSupport(() => {
         showToast('Email', `Contact us at ${SUPPORT_EMAIL}`, 'info');
@@ -1741,7 +1756,7 @@ function AppContent() {
       return;
     }
     setScreen(id);
-  }, [showToast]);
+  }, [showToast, openLegalPage]);
 
   const handleUnloadableOutput = useCallback(
     async ({ reason, imageUrl, jobId } = {}) => {
@@ -1784,6 +1799,33 @@ function AppContent() {
       setTimeout(() => refreshSubscription(), 500);
     },
     [pendingJobId, result?.jobId, style?.id, notifyGenerationFailure]
+  );
+
+  const handleReportOffensive = useCallback(
+    async ({ jobId, reason } = {}) => {
+      const resolvedJobId = jobId || result?.jobId || pendingJobId || null;
+      if (!resolvedJobId || !authTokenRef.current) return false;
+      try {
+        const res = await fetch(
+          `${API_BASE}/api/job?action=report-offensive&id=${encodeURIComponent(resolvedJobId)}`,
+          {
+            method: 'POST',
+            headers: getApiHeaders(),
+            body: JSON.stringify({
+              action: 'report-offensive',
+              jobId: resolvedJobId,
+              reason: reason || 'offensive',
+            }),
+          }
+        );
+        const json = await res.json().catch(() => null);
+        return !!(res.ok && json?.ok);
+      } catch (err) {
+        console.warn('[App] report-offensive failed:', err?.message || err);
+        return false;
+      }
+    },
+    [pendingJobId, result?.jobId]
   );
 
   const handleRetry = async () => {
@@ -1971,6 +2013,34 @@ function AppContent() {
         onUserIdCopied={() => {
           showToast('Copied', 'User ID copied — include it when contacting support', 'success');
         }}
+        onRedeemUnlock={async (code) => {
+          try {
+            const res = await fetch(`${API_BASE}/api/user/subscription`, {
+              method: 'POST',
+              headers: getApiHeaders(),
+              body: JSON.stringify({ action: 'reviewer-unlock', code }),
+            });
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok || !json.ok) {
+              return {
+                ok: false,
+                message: json.message || json.error || 'Invalid code.',
+              };
+            }
+            await refreshSubscription();
+            showToast(
+              'Unlocked',
+              json.already
+                ? 'Review access already active'
+                : 'Review access enabled — you can generate without paying',
+              'success',
+            );
+            setScreen('style');
+            return { ok: true };
+          } catch (err) {
+            return { ok: false, message: err?.message || 'Network error' };
+          }
+        }}
       />
     );
   } else if (screen === 'sticker-pack') {
@@ -1990,22 +2060,6 @@ function AppContent() {
           setStyleReturnCategory('stickers');
           setScreen('style');
         }}
-      />
-    );
-  } else if (screen === 'privacy') {
-    overlay = (
-      <InfoScreen
-        title="Privacy Policy"
-        content={PRIVACY_POLICY_TEXT}
-        onBack={() => setScreen('style')}
-      />
-    );
-  } else if (screen === 'terms') {
-    overlay = (
-      <InfoScreen
-        title="Terms & Conditions"
-        content={TERMS_TEXT}
-        onBack={() => setScreen('style')}
       />
     );
   } else if (screen === 'gallery') {
@@ -2033,8 +2087,8 @@ function AppContent() {
         }
         storeSubscriptionLabel={getStoreSubscriptionLabel()}
         onRestorePurchases={handleRestorePurchases}
-        onOpenPrivacy={() => setScreen('privacy')}
-        onOpenTerms={() => setScreen('terms')}
+        onOpenPrivacy={() => openLegalPage(PRIVACY_POLICY_URL)}
+        onOpenTerms={() => openLegalPage(TERMS_URL)}
         onClose={() => setScreen('style')}
       />
     );
@@ -2090,6 +2144,7 @@ function AppContent() {
         backHandlerRef={resultBackHandlerRef}
         style={style}
         onUnloadableOutput={handleUnloadableOutput}
+        onReportOffensive={handleReportOffensive}
         onBack={() => {
           setRestyleMode(false);
           setStyleReturnCategory(style?.categoryId || getStyleCategory(style?.id) || null);

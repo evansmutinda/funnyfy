@@ -38,10 +38,16 @@ function getTodayDate(): string {
 }
 
 /**
- * Get daily spending cap from environment variable
+ * Daily Replicate spend cap in USD.
+ * `0`, `off`, `none`, or `unlimited` = no cap. Unset defaults to $100.
  */
 function getDailySpendingCap(): number {
-  return Number(process.env.DAILY_SPENDING_CAP || '100'); // Default $100/day
+  const raw = String(process.env.DAILY_SPENDING_CAP ?? '').trim();
+  if (!raw) return 100;
+  if (/^(0|off|none|unlimited)$/i.test(raw)) return 0;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 100;
+  return n;
 }
 
 /**
@@ -88,6 +94,16 @@ export async function checkDailySpendingCap(
 }> {
   const cap = getDailySpendingCap();
   const today = await getTodaySpending();
+  // cap === 0 means unlimited
+  if (cap <= 0) {
+    return {
+      allowed: true,
+      currentSpending: today.totalCost,
+      cap: 0,
+      remaining: Number.MAX_SAFE_INTEGER,
+      wouldExceed: false,
+    };
+  }
   const totalAfter = today.totalCost + additionalCost;
 
   return {
@@ -206,7 +222,16 @@ export async function shouldPauseQueue(): Promise<{
     };
   }
 
-  // Pause if we've exceeded 95% of cap (safety margin)
+  // No daily cap when cap is 0. Otherwise pause at 95% as a safety margin.
+  if (cap <= 0) {
+    return {
+      paused: false,
+      currentSpending: today.totalCost,
+      cap: 0,
+      pauseKind: null,
+    };
+  }
+
   const threshold = cap * 0.95;
   const paused = today.totalCost >= threshold;
 

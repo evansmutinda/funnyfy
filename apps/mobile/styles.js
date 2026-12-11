@@ -2564,6 +2564,30 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
 
+  onboardSkipWrap: {
+    position: 'absolute',
+    top: 12,
+    right: 16,
+    zIndex: 8,
+  },
+
+  onboardSkipPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+  },
+
+  onboardSkipPillText: {
+    fontFamily: FONT_PLUS_JAKARTA,
+    fontSize: 13,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.88)',
+    letterSpacing: -0.15,
+  },
+
   
     pwdRoot: {
     flex: 1,
@@ -3634,6 +3658,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: 'rgba(11, 15, 25, 0.55)',
     zIndex: 4,
+  },
+
+  resultReportBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(11, 15, 25, 0.55)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 6,
+  },
+
+  resultReportBtnReported: {
+    backgroundColor: 'rgba(16, 185, 129, 0.28)',
+    borderColor: 'rgba(16, 185, 129, 0.45)',
   },
 
   

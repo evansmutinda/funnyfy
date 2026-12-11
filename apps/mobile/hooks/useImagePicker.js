@@ -73,31 +73,14 @@ async function cropPickerToResult(image) {
   return uriToDataUrl(uri);
 }
 
-async function pickRawNative(useCamera) {
-  if (useCamera) {
-    return ImageCropPicker.openCamera({ ...PICKER_BASE, cropping: false });
-  }
-  return ImageCropPicker.openPicker({ ...PICKER_BASE, cropping: false });
-}
-
 /**
- * Pick then open uCrop. Do not pass width/height — that would call
- * withAspectRatio(w,h) and (without our patch) force-resize/stretch.
- * With no aspect set, uCrop uses SOURCE_IMAGE_ASPECT_RATIO = full photo.
+ * Android: always use the system photo picker (no READ_MEDIA_*).
+ * iOS / Expo Go: expo-image-picker (library permission only on iOS).
  */
-async function pickThenCropNative(useCamera) {
-  const picked = await pickRawNative(useCamera);
-  return ImageCropPicker.openCropper({
-    path: picked.path,
-    ...CROP_UI,
-  });
-}
-
-async function pickExpo(useCamera) {
+async function pickWithSystemPicker(useCamera, { allowsEditing }) {
   const pickerOptions = {
     mediaTypes: ['images'],
-    // Expo Go / no native uCrop: OS crop UI. Native builds use uCrop instead.
-    allowsEditing: true,
+    allowsEditing,
     quality: 0.9,
   };
 
@@ -109,6 +92,8 @@ async function pickExpo(useCamera) {
     return ExpoImagePicker.launchCameraAsync(pickerOptions);
   }
 
+  // Android 13+ photo picker needs no gallery permission. Avoid requesting
+  // READ_MEDIA_IMAGES so the manifest stays Play-policy clean.
   if (Platform.OS !== 'android') {
     const { status } = await ExpoImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
@@ -119,14 +104,43 @@ async function pickExpo(useCamera) {
   return ExpoImagePicker.launchImageLibraryAsync(pickerOptions);
 }
 
+function uriToCropPath(uri) {
+  if (!uri) return uri;
+  return uri.startsWith('file://') ? uri.replace('file://', '') : uri;
+}
+
+/**
+ * Native APK: system/camera pick, then uCrop. Do not pass width/height —
+ * uCrop uses SOURCE_IMAGE_ASPECT_RATIO (full photo) with freeStyleCrop.
+ */
+async function pickThenCropNative(useCamera) {
+  if (useCamera) {
+    const picked = await ImageCropPicker.openCamera({ ...PICKER_BASE, cropping: false });
+    return ImageCropPicker.openCropper({
+      path: picked.path,
+      ...CROP_UI,
+    });
+  }
+
+  // Gallery: Android Photo Picker / iOS picker — not ImageCropPicker.openPicker
+  // (that path encourages broad media permissions in the merged manifest).
+  const result = await pickWithSystemPicker(false, { allowsEditing: false });
+  if (result.canceled || !result.assets?.[0]?.uri) return null;
+  return ImageCropPicker.openCropper({
+    path: uriToCropPath(result.assets[0].uri),
+    ...CROP_UI,
+  });
+}
+
 async function pickImageImpl(useCamera) {
   if (IS_EXPO_GO || !hasNativeCropPicker) {
-    const result = await pickExpo(useCamera);
+    const result = await pickWithSystemPicker(useCamera, { allowsEditing: true });
     if (result.canceled || !result.assets?.[0]) return null;
     return uriToDataUrl(result.assets[0].uri);
   }
 
   const image = await pickThenCropNative(useCamera);
+  if (!image) return null;
   return cropPickerToResult(image);
 }
 

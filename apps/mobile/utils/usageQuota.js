@@ -31,10 +31,10 @@ export function getUsageQuotaInfo(subscriptionInfo) {
   };
 }
 
-/** True when API says user may enqueue (subscribed or closed-test allowance left). */
+/** True when API says user may enqueue (subscribed, closed-test, or reviewer unlock). */
 export function canUseGenerationQuota(subscriptionInfo) {
   if (!subscriptionInfo) return true;
-  const { usage, subscription, closedTesting } = subscriptionInfo;
+  const { usage, subscription, closedTesting, reviewerUnlock } = subscriptionInfo;
   if (!usage || !(usage.limit > 0) || usage.current >= usage.limit) return false;
   if (
     usage.dailyLimit != null &&
@@ -43,7 +43,7 @@ export function canUseGenerationQuota(subscriptionInfo) {
   ) {
     return false;
   }
-  return Boolean(subscription || closedTesting);
+  return Boolean(subscription || closedTesting || reviewerUnlock);
 }
 
 /** True when UI should send the user to the paywall instead of generating. */

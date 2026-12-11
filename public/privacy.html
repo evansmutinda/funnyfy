@@ -81,7 +81,7 @@
     <header>
       <p class="brand">FunnyFy · EMK Studios</p>
       <h1>Privacy Policy</h1>
-      <p class="meta">Effective date: 2026-08-26 · Last updated: 2026-11-07</p>
+      <p class="meta">Effective date: 2026-08-26 · Last updated: 2026-12-03</p>
       <nav>
         <a href="/terms">Terms and Conditions</a>
         ·
@@ -89,152 +89,156 @@
       </nav>
     </header>
 
-    <p>This Privacy Policy describes how EMK Studios ("Service Provider", "we", "us", or "our") collects, uses, and shares information in connection with the FunnyFy mobile application and related backend services (collectively, the "Application" or "App").</p>
-    <p>By downloading, installing, or using the Application, you agree to this Privacy Policy. If you do not agree, do not use the Application.</p>
-    <p>Contact: <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a></p>
+    <p>This policy explains what information the FunnyFy app and its servers collect, why, and who gets it. By using FunnyFy you agree to this policy.</p>
 
     <h2>1. Who we are</h2>
-    <p>FunnyFy is an AI image generation app operated by EMK Studios. The App lets you upload a photo, choose a style, and generate stylized images. Subscriptions are sold through Google Play and managed with RevenueCat.</p>
+    <p>FunnyFy is an AI image app run by EMK Studios. You choose a photo and a style, and the app creates a stylized image. Subscriptions are sold through Google Play and managed with RevenueCat.</p>
 
-    <h2>2. Information we collect</h2>
-    <p>We do not ask you to create an account with your name, phone number, or postal address. We collect and process the following categories of information. These categories are intended to align with Google Play Data safety disclosures (for example: Photos, Identifiers, Usage Data, Diagnostics).</p>
+    <h2>2. What we collect</h2>
+    <p>We do not ask for your name, phone number or postal address, and we do not ask you to create an account.</p>
 
     <h3>2.1 Photos you upload</h3>
-    <p>When you generate content, you upload a photo (often including a face). That photo is processed to create images. Photos are personal data. We send them to our AI and content-moderation partners solely to provide the service. We do not keep the uploaded photo after processing.</p>
-    <p>We save a copy of the finished caricature in a private Google Drive account, in a folder named with your anonymous user ID, so we can review the quality of results. These copies are not published and are not used to train AI models.</p>
-    <p><strong>Face images / biometric note:</strong> FunnyFy does not extract, compute, or store facial geometry, face templates, biometric embeddings, or similar biometric identifiers on our systems. We pass the raw image (or a temporary image reference) through to third-party processors (for example Replicate for generation and Sightengine for moderation) to deliver the feature you requested, and we do not build a face-recognition database. Those processors handle the image under their own terms and privacy policies. If laws such as Illinois BIPA, Texas CUBI, or GDPR special-category rules apply to your use, this pass-through processing model is an important part of how the App works — and you should only upload photos you are allowed to use.</p>
-
-    <h3>2.2 Anonymous account identifier</h3>
-    <p>On first launch we create a random user ID (UUID) and store it on your device and on our servers. This ID lets us authenticate API requests, track usage quotas, and link your subscription. We also use it as the folder name for the private review copy of a finished caricature. It is not your legal name.</p>
-
-    <h3>2.3 Subscription and purchase information</h3>
-    <p>If you subscribe, Google Play and RevenueCat process payment. We receive subscription status, product/tier, renewal or expiration timing, and a RevenueCat / Play-related user identifier. We do not receive your full payment card number.</p>
-    <p><strong>Email:</strong> The App does not ask for your email. If Google Play or RevenueCat provides an email address associated with your purchase, we may store it on your user record for support and account matching.</p>
-
-    <h3>2.4 Usage and quota data</h3>
-    <p>We record how many generations you use in a billing period so we can enforce your plan limits and operate the service.</p>
-
-    <h3>2.5 Technical and security data</h3>
-    <p>When the App talks to our servers, we may process:</p>
     <ul>
-      <li>IP address (rate limiting, abuse prevention, security logs)</li>
-      <li>User-Agent and similar client metadata (app/OS/device context in security and diagnostics logs)</li>
-      <li>Device / OS / app version information used for crash reporting and debugging</li>
+      <li>When you upload a photo, the app sends it to our servers. We send it to Replicate (image generation) and Sightengine (content checks).</li>
+      <li>Before we store the photo, we remove its metadata, including any location (GPS) data the phone added to it.</li>
+      <li>We store the photo with your generation request so the request can be processed, retried if it fails, and reviewed for quality and safety.</li>
+      <li>We keep the stored photo until you ask us to delete it (see section 9).</li>
+      <li>We do not extract, store or use facial geometry, face templates or face embeddings.</li>
     </ul>
 
-    <h3>2.6 Crash and error reports</h3>
-    <p>If crash reporting is enabled (e.g. Sentry), we may receive technical crash data tied to your anonymous user ID, plus device and app context. We configure crash reporting to avoid sending unnecessary personal details (for example, we do not enable default PII collection in Sentry).</p>
-
-    <h3>2.7 Content saved on your device</h3>
-    <p>Images you save to your device (for example in a FunnyFy album) stay on your device under your control. That local gallery is not uploaded again unless you choose to use a photo for a new generation.</p>
-
-    <h3>2.8 What we do not collect</h3>
-    <p>We do not collect GPS or device location for location-based features. We do not use the App to serve third-party advertising networks. We do not require contacts, SMS, or microphone access for core generation.</p>
-
-    <h2>3. Legal bases for processing (GDPR / UK GDPR)</h2>
-    <p>Where the EU General Data Protection Regulation (GDPR) or UK GDPR applies, we process personal data on the following legal bases:</p>
+    <h3>2.2 Generated images</h3>
     <ul>
-      <li><strong>Contract necessity (Art. 6(1)(b)):</strong> processing needed to provide the App features you request — including uploading a photo, generating images, authenticating your session, and enforcing your subscription quota.</li>
-      <li><strong>Legitimate interests (Art. 6(1)(f)):</strong> security, fraud and abuse prevention, rate limiting, debugging, and service improvement, where those interests are not overridden by your rights.</li>
-      <li><strong>Legal obligation (Art. 6(1)(c)):</strong> where we must retain or disclose information to comply with law (for example tax, accounting, or lawful requests).</li>
-      <li><strong>Consent (Art. 6(1)(a)):</strong> where required for a specific optional processing activity; you may withdraw consent without affecting processing already carried out lawfully on another basis.</li>
+      <li>Replicate deletes the generated image automatically one hour after it is created.</li>
+      <li>We keep a copy of each generated image in a private Google Drive folder that only authorized EMK Studios staff can access. We use it to check quality and investigate reports of misuse. It is labelled with your anonymous ID.</li>
+      <li>We keep these copies for quality review and delete them once that review is finished. There is no fixed timeline, and we do not delete these copies on request.</li>
+      <li>We do not use your photos or generated images to train AI models, and we do not sell them or share them with advertisers.</li>
     </ul>
-    <p>Where special-category data rules could be argued to apply because a photo shows a face, we rely on the fact that processing is limited to providing the service you request (pass-through generation/moderation as described above) and, where required by law, on applicable exceptions or consent mechanisms. Contact us if you have questions about the basis that applies to you.</p>
+
+    <h3>2.3 Anonymous ID</h3>
+    <p>The first time you open the app, it creates a random anonymous ID. We store it on your device and on our servers. We use it to sign your requests in, apply usage limits, link your subscription and label review copies. It is not your name, and it is not built from your device's hardware identifiers.</p>
+
+    <h3>2.4 Country</h3>
+    <ul>
+      <li>We learn the country of your internet connection from your IP address. Our hosting provider, Vercel, provides this country code to us. It is not your exact location.</li>
+      <li>If you do not have an active subscription, we store the first country we receive and keep it.</li>
+      <li>If you have an active subscription, we update the country each time you open the app.</li>
+      <li>We use the country for country-level reporting and planning. We do not use it for advertising and do not sell it.</li>
+      <li>The country can be wrong, for example if you use a VPN or travel.</li>
+    </ul>
+
+    <h3>2.5 Subscription and purchase information</h3>
+    <p>Your subscription status, plan, renewal and expiry dates, and a customer ID from RevenueCat or Google Play. Google Play handles payments. We never receive your full card number. We do not ask for your email address, but if Google Play or RevenueCat passes one to us with a purchase, we keep it with the purchase record.</p>
+
+    <h3>2.6 Usage</h3>
+    <p>How many generations you make in each billing period, so we can apply your plan limits.</p>
+
+    <h3>2.7 Technical and security information</h3>
+    <ul>
+      <li>IP address</li>
+      <li>App and device details, such as the device model, operating system version and app version</li>
+    </ul>
+    <p>We use this for security, rate limiting, preventing abuse and fixing problems.</p>
+
+    <h3>2.8 Crash reports</h3>
+    <p>If crash reporting is on, Sentry receives crash details linked to your anonymous ID. Sentry does not collect default personal information from the app.</p>
+
+    <h3>2.9 Images on your device</h3>
+    <p>Images you save stay on your device. The app only reads the photos you choose to upload.</p>
+
+    <h3>2.10 What we do not collect</h3>
+    <ul>
+      <li>Your exact location (GPS). The app does not ask for location permission.</li>
+      <li>Contacts, text messages, or microphone audio. The app does not use these.</li>
+      <li>Data for third-party advertising. The app has no advertising SDKs.</li>
+    </ul>
+
+    <h2>3. Legal bases (GDPR and UK GDPR)</h2>
+    <ul>
+      <li><strong>Contract (Art. 6(1)(b)):</strong> to generate images, run subscriptions and apply limits that you ask for.</li>
+      <li><strong>Legitimate interests (Art. 6(1)(f)):</strong> security, preventing abuse, checking the quality of generated images, and country-level reporting. We weigh these against your rights.</li>
+      <li><strong>Legal obligation (Art. 6(1)(c)):</strong> tax, accounting and legal requests.</li>
+      <li><strong>Consent (Art. 6(1)(a)):</strong> where we ask for it, and you can withdraw it at any time.</li>
+    </ul>
+    <p>Photos of faces can be special-category data in some places. We use them only to provide the feature you ask for, we do not create biometric identifiers from them, and we remove their location metadata before storing them.</p>
 
     <h2>4. How we use information</h2>
-    <p>We use the information above to:</p>
     <ul>
-      <li>Provide image generation</li>
-      <li>Review the quality of finished caricatures</li>
-      <li>Moderate uploads for safety and content-policy compliance</li>
-      <li>Authenticate requests and prevent abuse</li>
-      <li>Manage subscriptions and enforce monthly quotas</li>
-      <li>Host and operate the backend</li>
-      <li>Diagnose crashes and improve reliability</li>
-      <li>Comply with law and respond to lawful requests</li>
-      <li>Respond to support requests you send us</li>
+      <li>Generate images in the style you choose</li>
+      <li>Check content for safety and legal compliance</li>
+      <li>Review generated images for quality</li>
+      <li>Check requests and prevent abuse</li>
+      <li>Run subscriptions and apply usage limits</li>
+      <li>See which countries people use the app in</li>
+      <li>Run and maintain our servers</li>
+      <li>Fix crashes and errors</li>
+      <li>Answer support requests and follow the law</li>
     </ul>
-    <p>We do not:</p>
-    <ul>
-      <li>Sell your personal information</li>
-      <li>Use your photos to train our own AI models</li>
-      <li>Share your data with advertisers for their advertising</li>
-    </ul>
+    <p>We do not sell your personal information, we do not train our own AI models on your photos, and we do not share your information with advertisers.</p>
 
-    <h2>5. Artificial intelligence and content moderation</h2>
-    <p>The App uses third-party AI to transform your uploaded photo into stylized output. Uploaded images may also be checked by automated moderation tools to block disallowed content.</p>
-    <p>AI processing is performed to deliver the feature you requested, not to build advertising profiles. Questions about AI processing: <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a>.</p>
+    <h2>5. AI and content checks</h2>
+    <p>Third-party AI models create the images, and Sightengine checks uploads for content that is not allowed. The results are not always accurate. If you think an image was created or blocked by mistake, contact us at <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a>.</p>
 
-    <h2>6. How we share information</h2>
-    <p>We share information with service providers who help us run the Application. They process data only as needed for their role and under their own privacy policies.</p>
-    <p>Third-party services we use include:</p>
+    <h2>6. Who we share information with</h2>
+    <p>We share information only with the service providers below, and only so they can do their part of the service:</p>
     <ul>
-      <li>Replicate — AI image generation (processes uploaded photos and outputs)</li>
-      <li>Sightengine — content moderation of images</li>
-      <li>Google Drive — private storage of finished caricatures for quality review</li>
-      <li>RevenueCat — subscription management</li>
-      <li>Google Play — in-app purchases and billing</li>
-      <li>Supabase — database hosting</li>
-      <li>Vercel — API / server hosting</li>
-      <li>Sentry — crash and error reporting (when enabled)</li>
-      <li>Expo / related mobile tooling as used to build and run the App</li>
+      <li><strong>Replicate:</strong> image generation. Receives your photo; deletes generated images after one hour.</li>
+      <li><strong>Sightengine:</strong> content checks on uploaded photos and generated images.</li>
+      <li><strong>Google Drive (EMK Studios account):</strong> storage of the generated image copies used for quality review.</li>
+      <li><strong>RevenueCat:</strong> subscription management. Receives your anonymous ID and purchase records.</li>
+      <li><strong>Google Play:</strong> billing.</li>
+      <li><strong>Supabase:</strong> our database. Stores your anonymous ID, usage, subscription status, country and stored photos.</li>
+      <li><strong>Vercel:</strong> server hosting. Receives your requests and IP address, and provides the country code.</li>
+      <li><strong>Sentry:</strong> crash reports, if enabled.</li>
+      <li><strong>Expo:</strong> app building and updates.</li>
     </ul>
-    <p>We may also disclose information:</p>
-    <ul>
-      <li>If required by law, legal process, or government request</li>
-      <li>To protect rights, safety, security, or investigate fraud or abuse</li>
-      <li>In connection with a merger, acquisition, or sale of assets, subject to applicable law</li>
-    </ul>
-    <p>We do not sell personal information. We do not share personal information for cross-context behavioral advertising as that term is used under the CCPA/CPRA.</p>
+    <p>We may also share information when the law requires it, to protect our rights and users or to investigate fraud or abuse, and in a merger, acquisition or sale of assets. We do not sell personal information or share it for cross-context behavioral advertising, as those terms are used in the CCPA/CPRA.</p>
 
     <h2>7. International transfers</h2>
-    <p>Our service providers may process data in countries other than yours, including outside the European Economic Area. Where required, we rely on appropriate transfer mechanisms (such as Standard Contractual Clauses or other lawful bases) offered by those providers.</p>
+    <p>Our providers may process data outside your country, including outside the EEA and UK. Where required, we rely on Standard Contractual Clauses or another lawful transfer mechanism.</p>
 
-    <h2>8. Data retention</h2>
-    <p>We do not operate FunnyFy as a long-term personal photo library. Retention in practice:</p>
+    <h2>8. How long we keep information</h2>
     <ul>
-      <li><strong>Uploaded photos:</strong> used for generation and moderation, then not kept by us. We do not extract or keep facial embeddings.</li>
-      <li><strong>Finished caricatures:</strong> a copy is kept in our private Google Drive for quality review until we delete it, or until you ask us to delete it. The temporary link from Replicate expires in about 24 hours. You may request deletion of account-linked data (see section 9).</li>
-      <li><strong>Account / UUID and usage records:</strong> kept while you use the App; deleted or anonymized on verified request where we are not legally required to keep them.</li>
-      <li><strong>Security and rate-limit data (IP, User-Agent, related events):</strong> kept as reasonably necessary for abuse prevention and security. Short-lived rate-limit counters are purged on an ongoing basis; security event logs are not marketed as a permanent archive and may be removed or reduced over time as part of normal operations.</li>
-      <li><strong>Subscription and billing-related records:</strong> retained as needed for accounting, tax, chargebacks, and legal compliance (often several years).</li>
-      <li><strong>Crash reports:</strong> retained according to our crash-reporting provider’s settings and our operational needs.</li>
+      <li><strong>Uploaded photo (stored):</strong> kept until you ask us to delete it. Location metadata is removed before storage.</li>
+      <li><strong>Generated image (Replicate):</strong> deleted automatically one hour after creation.</li>
+      <li><strong>Generated image copy (Google Drive):</strong> kept for quality review, then deleted by us. No fixed timeline.</li>
+      <li><strong>Anonymous ID, usage, subscription status and country (Supabase):</strong> kept while you use the app. Deleted within 30 days of a verified request.</li>
+      <li><strong>IP address and security records:</strong> kept only as long as needed for security and abuse prevention. Short-lived rate-limit records are removed regularly.</li>
+      <li><strong>Crash reports:</strong> kept under our crash-reporting provider's settings.</li>
+      <li><strong>Billing and purchase records:</strong> kept for as long as tax and accounting law requires.</li>
     </ul>
-    <p>You may ask us to delete personal data we hold; see section 10.</p>
 
     <h2>9. Your rights</h2>
-    <p>Depending on where you live, you may have rights to:</p>
+    <p>Depending on where you live, you may have the right to:</p>
     <ul>
-      <li>Access a copy of personal data we hold about you</li>
-      <li>Correct inaccurate personal data</li>
-      <li>Request deletion of personal data</li>
-      <li>Object to or restrict certain processing</li>
-      <li>Withdraw consent where processing is based on consent</li>
-      <li>Lodge a complaint with a supervisory authority</li>
+      <li>Ask for a copy of the personal information we hold about you</li>
+      <li>Ask us to correct it</li>
+      <li>Ask us to delete it</li>
+      <li>Object to or restrict some processing</li>
+      <li>Withdraw consent</li>
+      <li>Complain to your data-protection authority</li>
     </ul>
-    <p>To exercise these rights, email <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a>. We may need enough information to locate your account (for example your user ID if you can provide it, or purchase details).</p>
-    <p>Uninstalling the App stops new collection from that installation. It does not automatically delete data already stored on our servers or with processors. Use the contact email above to request deletion.</p>
+    <p>To make a request, email <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a> and include your anonymous ID, which you can copy from the app's menu. <strong>Uninstalling the app does not delete information we already hold.</strong> Send us a deletion request to remove it.</p>
 
     <h2>10. California privacy rights (CCPA/CPRA)</h2>
-    <p>If you are a California resident, you may have the right to know, delete, and correct personal information, and the right not to be discriminated against for exercising your rights. We do not sell personal information and do not share it for cross-context behavioral advertising. To exercise CCPA/CPRA rights, contact <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a>.</p>
+    <p>California residents have the right to know what personal information we hold, to ask us to delete or correct it, and not to be treated differently for using these rights. We do not sell or share personal information as those terms are defined. To use your rights, contact <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a>.</p>
 
-    <h2>11. Children’s privacy</h2>
-    <p>The Application is not directed to children under 13 (or a higher age required in your country). We do not knowingly collect personal information from children under 13. If you believe a child has provided personal information, contact <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a> and we will take appropriate steps, including deletion where required.</p>
+    <h2>11. Children</h2>
+    <p>FunnyFy is not for children under 13, or the higher minimum age in your country. We do not knowingly collect information from children. If you think a child has used the app, contact <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a> and we will delete the information.</p>
 
     <h2>12. Security</h2>
-    <p>We use reasonable technical and organizational measures appropriate to the nature of the data, including HTTPS for API traffic, authenticated APIs, and access controls on our systems. No method of transmission or storage is completely secure.</p>
+    <p>We use HTTPS, authenticated APIs and access controls. No system is completely secure, but we work to protect your information.</p>
 
-    <h2>13. Data breach notification</h2>
-    <p>If a breach affecting your personal data occurs, we will notify you and/or regulators as required by applicable law.</p>
+    <h2>13. Data breaches</h2>
+    <p>If a breach affects your personal information, we will tell you and the relevant authorities as the law requires.</p>
 
     <h2>14. Changes to this policy</h2>
-    <p>We may update this Privacy Policy from time to time. We will post the updated policy with a new “Last updated” date (in the App and/or at the public URL where this policy is hosted). Material changes may also be communicated as required by law. Continued use of the Application after the effective date of changes means you accept the updated policy, except where additional consent is required.</p>
+    <p>We may update this policy. When we do, we change the “Last updated” date. For major changes, we will tell you in the app.</p>
 
     <h2>15. Contact</h2>
     <p>EMK Studios — FunnyFy<br />Email: <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a></p>
-    <p>If you have questions about this Privacy Policy or our data practices, contact us at the address above.</p>
+    <p>If you have questions about this policy or how we handle your data, contact us at the address above.</p>
 
-    <p class="note">This document is provided for transparency about FunnyFy’s practices. It is not legal advice. You should have counsel review it before relying on it for regulatory compliance.</p>
+    <p class="note">This document explains our practices. It is not legal advice. Have a lawyer review it before you rely on it for legal compliance.</p>
   </main>
 </body>
 </html>

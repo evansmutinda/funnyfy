@@ -64,6 +64,7 @@ export default function ResultScreen({
   backHandlerRef,
   style,
   onUnloadableOutput,
+  onReportOffensive,
 }) {
   const insets = useStableSafeAreaInsets();
   const { showToast, showDialog, closeDialog } = useNotifications();
@@ -75,6 +76,8 @@ export default function ResultScreen({
   const [previewError, setPreviewError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [hasReported, setHasReported] = useState(false);
   const [progressTick, setProgressTick] = useState(0);
   const sliderDemoDoneRef = useRef(false);
   const sliderUserTouchedRef = useRef(false);
@@ -127,6 +130,8 @@ export default function ResultScreen({
     if (hasResult) {
       setMix(0);
       setHasBeenSaved(false);
+      setHasReported(false);
+      setReporting(false);
       setPreviewError(false);
       unloadableReportedRef.current = false;
       sliderDemoDoneRef.current = false;
@@ -134,6 +139,52 @@ export default function ResultScreen({
       skipRatePromptRef.current = false;
     }
   }, [hasResult, imageUrl]);
+
+  const handleReportPress = useCallback(() => {
+    if (!onReportOffensive || reporting || hasReported || !hasResult || loading || previewError) {
+      return;
+    }
+    showDialog({
+      title: 'Report this image?',
+      message: 'Flag this result if it looks offensive or inappropriate. We’ll review it.',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Report',
+      onCancel: closeDialog,
+      onConfirm: async () => {
+        closeDialog();
+        setReporting(true);
+        try {
+          const ok = await onReportOffensive({
+            jobId: job?.id || result?.jobId || null,
+            reason: 'offensive',
+          });
+          if (ok !== false) {
+            setHasReported(true);
+            showToast('Reported', 'Thanks — we’ll review this.', 'success');
+          } else {
+            showToast('Report failed', 'Could not send the report. Please try again.', 'error');
+          }
+        } catch (err) {
+          console.warn('[ResultScreen] report failed:', err?.message || err);
+          showToast('Report failed', 'Could not send the report. Please try again.', 'error');
+        } finally {
+          setReporting(false);
+        }
+      },
+    });
+  }, [
+    onReportOffensive,
+    reporting,
+    hasReported,
+    hasResult,
+    loading,
+    previewError,
+    showDialog,
+    closeDialog,
+    showToast,
+    job?.id,
+    result?.jobId,
+  ]);
 
   const reportUnloadable = useCallback(
     (reason) => {
@@ -537,6 +588,30 @@ export default function ResultScreen({
                 <Feather name="move" size={13} color="rgba(255,255,255,0.75)" />
                 <Text style={styles.resultCompareHintText}>Drag to compare before & after</Text>
               </View>
+            ) : null}
+
+            {hasResult && !loading && !previewError && onReportOffensive ? (
+              <PressScale
+                style={[
+                  styles.resultReportBtn,
+                  hasReported && styles.resultReportBtnReported,
+                  reporting && styles.buttonDisabled,
+                ]}
+                onPress={handleReportPress}
+                disabled={reporting || hasReported}
+                accessibilityLabel={hasReported ? 'Content reported' : 'Report offensive content'}
+                accessibilityRole="button"
+              >
+                {reporting ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Feather
+                    name={hasReported ? 'check' : 'flag'}
+                    size={16}
+                    color={hasReported ? '#6EE7B7' : '#FFFFFF'}
+                  />
+                )}
+              </PressScale>
             ) : null}
           </View>
         </View>

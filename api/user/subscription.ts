@@ -13,6 +13,13 @@ import {
   getClosedTestUsage,
 } from '../_utils/closed-test-quota';
 import {
+  getReviewerUnlockConfig,
+  getReviewerUnlockUsage,
+  isReviewerUnlocked,
+  redeemReviewerUnlock,
+} from '../_utils/reviewer-unlock';
+import { logSecurityEventFromRequest } from '../_utils/security-logging';
+import {
   insertCancellationFeedback,
   normalizeCancellationReasons,
 } from '../_utils/cancellation-feedback';
@@ -28,11 +35,55 @@ export default async function handler(
   if (!userIdRaw) return;
 
   if (req.method === 'POST') {
-    let body: { reason?: unknown; reasons?: unknown; note?: unknown } = {};
+    let body: {
+      action?: unknown;
+      code?: unknown;
+      reason?: unknown;
+      reasons?: unknown;
+      note?: unknown;
+    } = {};
     try {
       body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     } catch {
       return safeErrorResponse(res, 400, 'INVALID_JSON', 'Invalid JSON');
+    }
+
+    if (String(body.action || '') === 'reviewer-unlock') {
+      const code = String(body.code ?? '');
+      const result = await redeemReviewerUnlock(userIdRaw, code);
+      if (!result.ok) {
+        await logSecurityEventFromRequest(req, 'reviewer_unlock_failed', false, {
+          userId: userIdRaw,
+          reason: result.error,
+        }).catch(console.error);
+        if (result.error === 'UNLOCK_DISABLED') {
+          return safeErrorResponse(res, 403, 'UNLOCK_DISABLED', 'Reviewer unlock is disabled.');
+        }
+        return safeErrorResponse(res, 403, 'INVALID_CODE', 'Invalid unlock code.');
+      }
+      await logSecurityEventFromRequest(req, 'reviewer_unlock_ok', true, {
+        userId: userIdRaw,
+        already: result.already,
+      }).catch(console.error);
+      const config = await getReviewerUnlockConfig();
+      const unlockUsage = await getReviewerUnlockUsage(userIdRaw);
+      return res.status(200).json({
+        ok: true,
+        unlocked: true,
+        already: result.already,
+        reviewerUnlock: true,
+        usage: {
+          current: unlockUsage.current,
+          limit: unlockUsage.limit,
+          month: unlockUsage.month,
+          dailyCurrent: unlockUsage.dailyCurrent,
+          dailyLimit: unlockUsage.dailyLimit,
+        },
+        quotas: {
+          totalQuota: config.totalQuota,
+          dailyQuota: config.dailyQuota,
+        },
+      });
     }
 
     const note = String(body.note ?? '').trim().slice(0, 500);
@@ -80,10 +131,6 @@ export default async function handler(
     const user = userResult.rows[0];
     const userId = user.id;
 
-    // Existing installs never call /api/auth/token again, so this authenticated
-    // call (made on every launch) is what fills in their country.
-    await recordUserCountry(userId, req);
-
     // Get active subscription (if any)
     let subscriptionResult: { rows: Array<{ tier: string; status: string; current_period_start: string; current_period_end: string; cancel_at_period_end: boolean; pending_tier?: string | null }> };
     try {
@@ -99,6 +146,13 @@ export default async function handler(
         [userId]
       );
     }
+
+    // Existing installs never call /api/auth/token again, so this authenticated
+    // call (made on every launch) is what fills in their country. Subscribed
+    // users get it refreshed on every launch; everyone else keeps the first value.
+    await recordUserCountry(userId, req, {
+      refresh: subscriptionResult.rows.length > 0,
+    });
 
     let subscription = null;
     if (subscriptionResult.rows.length > 0) {
@@ -129,6 +183,7 @@ export default async function handler(
       dailyLimit?: number;
     } = { current: 0, limit: 0, month: getCurrentMonthDate() };
     let closedTesting = false;
+    let reviewerUnlock = false;
 
     if (subscription) {
       const currentMonth = getCurrentMonthDate();
@@ -160,6 +215,16 @@ export default async function handler(
           dailyCurrent: closedUsage.dailyCurrent,
           dailyLimit: closedUsage.dailyLimit,
         };
+      } else if (await isReviewerUnlocked(userIdRaw)) {
+        const unlockUsage = await getReviewerUnlockUsage(userIdRaw);
+        reviewerUnlock = true;
+        usage = {
+          current: unlockUsage.current,
+          limit: unlockUsage.limit,
+          month: unlockUsage.month,
+          dailyCurrent: unlockUsage.dailyCurrent,
+          dailyLimit: unlockUsage.dailyLimit,
+        };
       }
     }
 
@@ -168,6 +233,7 @@ export default async function handler(
       subscription,
       usage,
       closedTesting,
+      reviewerUnlock,
       isTrial: false
     });
   } catch (err: any) {

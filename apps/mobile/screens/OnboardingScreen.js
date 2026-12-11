@@ -123,6 +123,19 @@ export default function OnboardingScreen({ onDone }) {
               />
             )}
           </View>
+
+          {!isLast ? (
+            <View style={styles.onboardSkipWrap} pointerEvents="box-none">
+              <PressScale
+                onPress={handleDone}
+                style={styles.onboardSkipPill}
+                accessibilityRole="button"
+                accessibilityLabel="Skip onboarding"
+              >
+                <Text style={styles.onboardSkipPillText}>Skip</Text>
+              </PressScale>
+            </View>
+          ) : null}
         </View>
       </View>
 

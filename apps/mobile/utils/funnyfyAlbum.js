@@ -67,10 +67,17 @@ function isFunnyfySavedPhoto(info) {
   return FUNNYFY_FILENAME_PREFIX.test(filename) || FUNNYFY_PATH_PATTERN.test(localUri);
 }
 
-/** Android 13+: photos only — never request music/audio. */
-const PHOTO_GRANULAR = ['photo'];
+/** Android 13+: write/save only — never request broad READ_MEDIA_*. */
+const PHOTO_GRANULAR = Platform.OS === 'android' ? [] : ['photo'];
 
+/**
+ * Broad photo-library read. Not used on Android (Play Photo/Video policy —
+ * inputs use the system picker; My Gallery uses the in-app cache).
+ */
 export async function requestGalleryReadPermission() {
+  if (Platform.OS === 'android') {
+    return false;
+  }
   let perm = await MediaLibrary.getPermissionsAsync(false, PHOTO_GRANULAR);
   if (perm.status !== 'granted' && perm.accessPrivileges !== 'limited') {
     perm = await MediaLibrary.requestPermissionsAsync(false, PHOTO_GRANULAR);
@@ -423,6 +430,7 @@ export async function getFunnyfyAlbumAssets({ first = 1000, rescan = false } = {
 }
 
 export async function requestGalleryWritePermission() {
+  // writeOnly=true → save without READ_MEDIA_IMAGES on Android 10+.
   let perm = await MediaLibrary.getPermissionsAsync(true, PHOTO_GRANULAR);
   if (perm.status !== 'granted') {
     perm = await MediaLibrary.requestPermissionsAsync(true, PHOTO_GRANULAR);

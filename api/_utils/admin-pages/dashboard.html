@@ -129,7 +129,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 24px 16px 16px;
+      height: 64px;
+      padding: 0 16px;
       font-weight: 600;
       font-size: 16px;
       line-height: 1;
@@ -200,19 +201,21 @@
     .topbar {
       background: var(--topbar);
       border-bottom: 1px solid var(--border);
-      min-height: 64px;
-      padding: 16px 32px;
+      height: 64px;
+      padding: 0 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 12px 16px;
+      overflow: hidden;
       position: sticky;
       top: 0;
       z-index: 10;
     }
-    .topbar-title { font-weight: 500; font-size: 20px; letter-spacing: 0; line-height: 1.2; }
-    .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .topbar-title { font-weight: 500; font-size: 20px; letter-spacing: 0; line-height: 1.2; white-space: nowrap; }
+    .topbar-right { display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; flex-shrink: 0; }
+    @media (max-width: 1000px) { .fx-rate { display: none; } }
     .content { padding: 32px; max-width: 1440px; }
     .page { display: none; }
     .page.active { display: block; }
@@ -613,6 +616,80 @@
     .field-row-stack .field-value { text-align: left; }
     .country { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     .flag { width: 20px; height: 15px; border-radius: 2px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px var(--border); }
+
+    /* Global coverage map (Users page) */
+    .geo-card-tools { display: flex; align-items: center; gap: 12px; }
+    .geo-summary { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .geo-body { display: grid; grid-template-columns: minmax(0, 1fr) 272px; align-items: stretch; }
+    .geo-main { display: flex; flex-direction: column; min-width: 0; }
+    .geo-map { position: relative; padding: 16px 16px 8px; min-height: 220px; user-select: none; -webkit-user-select: none; }
+    .geo-map > svg { display: block; width: 100%; height: auto; }
+    /* Focused map: the scroll wheel zooms instead of scrolling the page. The gold edge shows that. */
+    .geo-map:focus { outline: none; }
+    .geo-map:focus-within { box-shadow: inset 0 0 0 1px var(--gold); }
+    .geo-map.geo-zoomed { cursor: grab; touch-action: none; }
+    .geo-map.geo-dragging { cursor: grabbing; }
+    .geo-land, .geo-dot, .geo-halo { vector-effect: non-scaling-stroke; }
+    .geo-zoom { position: absolute; top: 24px; left: 24px; z-index: 6; display: flex; flex-direction: column; gap: 4px; }
+    .geo-zoom button {
+      width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      font: 500 16px/1 'IBM Plex Sans', sans-serif; cursor: pointer;
+      transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+    .geo-zoom button:active:not(:disabled) { transform: scale(0.96); }
+    .geo-zoom button:disabled { opacity: 0.4; cursor: default; }
+    @media (hover: hover) and (pointer: fine) {
+      .geo-zoom button:hover:not(:disabled) { background: var(--ghost-hover); }
+    }
+    .geo-land { fill: var(--surface-3); stroke: var(--surface); stroke-width: 0.5; transition: fill-opacity 160ms var(--ease-out), stroke 160ms var(--ease-out); }
+    .geo-land.geo-has { fill: var(--gold); stroke: var(--surface); }
+    .geo-dot { fill: var(--gold); stroke: var(--surface); stroke-width: 1.5; }
+    .geo-halo { fill: none; stroke: var(--gold); stroke-width: 1; opacity: 0.45; }
+    .geo-hl { stroke: var(--text); stroke-width: 1.25; }
+    @media (hover: hover) and (pointer: fine) {
+      .geo-land:hover { stroke: var(--text); stroke-width: 1.25; }
+    }
+    .geo-tip {
+      position: absolute; z-index: 5; pointer-events: none; min-width: 150px;
+      padding: 8px 10px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      font-size: 12px; line-height: 16px;
+      opacity: 0; transform: translateY(2px);
+      transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    .geo-tip.show { opacity: 1; transform: translateY(0); }
+    .geo-tip-name { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 2px; }
+    .geo-tip-row { color: var(--secondary); }
+    .geo-tip-row b { color: var(--text); font-weight: 600; }
+    .geo-legend {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 20px 16px; color: var(--muted); font-size: 12px;
+    }
+    .geo-legend-scale { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .geo-ramp { width: 120px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--gold-soft), var(--gold)); box-shadow: inset 0 0 0 1px var(--border); }
+    /* Note sits after Fewer/More and is centered in the remaining map width. */
+    .geo-note { flex: 1; text-align: center; min-width: 0; }
+    .geo-list {
+      list-style: none; margin: 0; padding: 8px;
+      border-left: 1px solid var(--border);
+      height: 100%; max-height: none; overflow-y: auto; min-height: 0;
+    }
+    .geo-row { display: grid; grid-template-columns: 20px 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+    .geo-row-rank { color: var(--muted); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+    .geo-row-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .geo-row-val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .geo-row-bar { grid-column: 3 / 5; height: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: -2px; }
+    .geo-row-bar i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+    @media (hover: hover) and (pointer: fine) {
+      .geo-row:hover { background: var(--row-hover); }
+    }
+    @media (max-width: 900px) {
+      .geo-body { grid-template-columns: 1fr; }
+      .geo-list { border-left: none; border-top: 1px solid var(--border); height: auto; max-height: 280px; }
+      .geo-summary { display: none; }
+    }
     .id-full { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; width: 100%; }
     .id-full .mono { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 24px; }
     .id-full .copy-btn { flex: none; }
@@ -808,8 +885,45 @@
                 <tr><td>Daily gens / user</td><td id="sys-closed-daily">—</td></tr>
               </tbody>
             </table>
-            <div class="card-note">Unset or 0 means the production paywall is on.</div>
+            <div class="card-note">Unset or 0 means the production paywall is on. Prefer Reviewer unlock below for Play review.</div>
           </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <h3>Reviewer unlock</h3>
+            <span id="sys-unlock-badge" class="badge badge-gray">—</span>
+          </div>
+          <div class="card-note" style="margin-bottom:12px">
+            Hidden in the app (Menu → tap version 7×). Put this code only in Play Console Sign-in details. Changing the code here does not need an app update.
+          </div>
+          <div class="controls" style="margin-bottom:10px; flex-direction:column; align-items:stretch; gap:10px;">
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted);">
+              Unlock code
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="text" id="sys-unlock-code" class="mono" maxlength="32" style="flex:1; width:auto" autocomplete="off" spellcheck="false">
+                <button class="btn btn-ghost btn-sm" type="button" id="sys-unlock-copy">Copy</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="sys-unlock-rotate">New code</button>
+              </div>
+            </label>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); flex:1; min-width:120px;">
+                Total gens / unlock
+                <input type="number" id="sys-unlock-total" min="1" max="50" style="width:100%">
+              </label>
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); flex:1; min-width:120px;">
+                Daily gens / unlock
+                <input type="number" id="sys-unlock-daily" min="1" max="20" style="width:100%">
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-top:18px;">
+                <input type="checkbox" id="sys-unlock-enabled"> Enabled
+              </label>
+            </div>
+          </div>
+          <div class="controls" style="margin-bottom:8px;">
+            <button class="btn btn-primary btn-sm" type="button" id="sys-unlock-save">Save</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-refresh="system">Refresh</button>
+          </div>
+          <div class="card-note" id="sys-unlock-meta">—</div>
         </div>
         <div class="grid-2">
           <div class="card">
@@ -1028,6 +1142,26 @@
       </div>
 
       <div class="page" id="page-users">
+        <div class="card" id="geo-card">
+          <div class="card-head">
+            <h3>Global coverage</h3>
+            <div class="geo-card-tools">
+              <span class="geo-summary" id="geo-summary"></span>
+              <div class="currency-toggle" id="geo-metric" role="group" aria-label="Map metric">
+                <button type="button" data-geo-metric="users" class="active">Users</button>
+                <button type="button" data-geo-metric="active">Subscribers</button>
+              </div>
+            </div>
+          </div>
+          <div class="geo-body">
+            <div class="geo-main">
+              <div class="geo-map" id="geo-map" tabindex="0" aria-label="World map. Click it, then scroll or pinch to zoom."><div class="empty"><span class="spinner"></span></div></div>
+              <div class="geo-legend" id="geo-legend"></div>
+            </div>
+            <ol class="geo-list" id="geo-list"></ol>
+          </div>
+        </div>
+
         <div class="controls">
           <input type="text" id="user-search" placeholder="Email or user ID" style="width:240px">
           <select id="user-tier">
@@ -1039,7 +1173,8 @@
           </select>
           <select id="user-status">
             <option value="">All statuses</option>
-            <option value="trial">Unsubscribed</option>
+            <option value="unsubscribed">Unsubscribed</option>
+            <option value="trial">Unsubscribed (legacy)</option>
             <option value="active">Active</option>
             <option value="canceled">Canceled</option>
             <option value="expired">Expired</option>
@@ -1207,6 +1342,6 @@
   <div class="panel-body" id="user-panel-body">Loading…</div>
 </div>
 
-<script src="/admin/dashboard-page.js?v=20261203f" defer></script>
+<script src="/admin/dashboard-page.js?v=20261208b" defer></script>
 </body>
 </html>

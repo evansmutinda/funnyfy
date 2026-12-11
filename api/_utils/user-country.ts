@@ -1,7 +1,10 @@
 // Country of the connection that reaches the API, from Vercel's geo header.
 //
 // Vercel sets `x-vercel-ip-country` (ISO 3166-1 alpha-2) on every request.
-// We store it once per user, the first time an authenticated request arrives.
+// Unsubscribed users: stored once, the first time an authenticated request
+// arrives, and never changed afterwards.
+// Subscribed users: refreshed on every launch (see api/user/subscription.ts),
+// so the stored value follows where they actually use the app.
 // It is the country of the network connection, not a GPS location.
 
 import type { VercelRequest } from '@vercel/node';
@@ -44,12 +47,15 @@ export function countryFromRequest(req: Pick<VercelRequest, 'headers'>): string 
 }
 
 /**
- * Stores the country on the user row if it is still empty. Never throws:
- * a failure here must not break sign-in or app launch.
+ * Stores the country on the user row. By default it only fills an empty value.
+ * With `refresh: true` (subscribed users, on every launch) it overwrites the
+ * stored value with the current one. Never throws: a failure here must not
+ * break sign-in or app launch.
  */
 export async function recordUserCountry(
   userId: string,
   req: Pick<VercelRequest, 'headers'>,
+  options: { refresh?: boolean } = {},
 ): Promise<void> {
   const country = countryFromRequest(req);
   if (!country || !userId) return;
@@ -57,8 +63,8 @@ export async function recordUserCountry(
     await ensureUserCountryColumn();
     await query(
       `UPDATE users SET country_code = $1
-       WHERE id = $2 AND country_code IS NULL`,
-      [country, userId],
+       WHERE id = $2 AND (country_code IS NULL OR $3::boolean)`,
+      [country, userId, options.refresh === true],
     );
   } catch (err) {
     console.warn('[user-country] Could not store country:', err);

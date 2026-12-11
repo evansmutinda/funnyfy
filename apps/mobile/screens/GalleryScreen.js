@@ -4,6 +4,7 @@ import {
   FlatList,
   Image,
   Modal,
+  Platform,
   Pressable,
   Text,
   useWindowDimensions,
@@ -240,8 +241,13 @@ export default function GalleryScreen({ onBack }) {
 
   const refresh = useCallback(async () => {
     try {
-      const canRead = await requestGalleryReadPermission();
-      setPermissionDenied(!canRead);
+      // Android: no broad gallery read (Play policy). Show in-app saved items only.
+      if (Platform.OS === 'ios') {
+        const canRead = await requestGalleryReadPermission();
+        setPermissionDenied(!canRead);
+      } else {
+        setPermissionDenied(false);
+      }
 
       const merged = await loadGallery({
         rescanDevice: false,

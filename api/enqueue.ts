@@ -17,6 +17,10 @@ import { checkAllRateLimits } from './_utils/ratelimit';
 import { getEstimatedWaitTime } from './_utils/queue-stats';
 import { getCurrentMonthDate, getTierQuota } from './_utils/usage';
 import { getClosedTestQuotaConfig } from './_utils/closed-test-quota';
+import {
+  getReviewerUnlockConfig,
+  isReviewerUnlocked,
+} from './_utils/reviewer-unlock';
 import { shouldPauseQueue } from './_utils/cost-protection';
 import { generationUnavailableResponse } from './_utils/queue-pause';
 import {
@@ -24,6 +28,7 @@ import {
   moderateEnqueueImage,
 } from './_utils/sightengine-moderation';
 import { humanizeJobError } from './_utils/job-messages';
+import { stripImageMetadata } from './_utils/strip-image-metadata';
 
 function getQuotaForTier(tier: string | null): number {
   return getTierQuota(tier);
@@ -54,7 +59,18 @@ export default async function handler(
     return safeErrorResponse(res, 400, validation.error);
   }
 
-  const { styleId, imageUrl } = validation.data;
+  const { styleId } = validation.data;
+
+  // Strip EXIF metadata (including GPS location) before the photo is stored,
+  // moderated or sent for generation. Reject the upload if it cannot be read.
+  let imageUrl: string;
+  try {
+    imageUrl = await stripImageMetadata(validation.data.imageUrl);
+  } catch (metaErr) {
+    console.warn('[enqueue] Could not process uploaded image:', metaErr);
+    return safeErrorResponse(res, 400, 'INVALID_IMAGE', 'Could not read this photo. Try another photo.');
+  }
+
   const sheetExpressions =
     styleId === STICKER_SHEET_STYLE_ID
       ? normalizeStickerExpressionIds(payload.expressions)
@@ -107,9 +123,13 @@ export default async function handler(
 
   const closedTest = getClosedTestQuotaConfig();
   const isSubscribed = subscriptionStatus === 'active';
+  const reviewerUnlocked =
+    !isSubscribed && !closedTest.enabled ? await isReviewerUnlocked(userId) : false;
+  const reviewerConfig = reviewerUnlocked ? await getReviewerUnlockConfig() : null;
   const isClosedTester = !isSubscribed && closedTest.enabled;
+  const isReviewerAllowance = !isSubscribed && !isClosedTester && reviewerUnlocked;
 
-  if (!isSubscribed && !isClosedTester) {
+  if (!isSubscribed && !isClosedTester && !isReviewerAllowance) {
     return safeErrorResponse(
       res,
       403,
@@ -129,13 +149,18 @@ export default async function handler(
   }
 
   // Determine user tier and quota
-  const effectiveTier = isClosedTester ? 'trial' : userTier || 'starter';
+  const effectiveTier = isClosedTester || isReviewerAllowance ? 'trial' : userTier || 'starter';
   const monthlyQuota = isClosedTester
     ? closedTest.totalQuota
-    : getQuotaForTier(userTier);
-  const rateLimitOptions = isClosedTester
-    ? { dailyLimit: closedTest.dailyQuota }
-    : undefined;
+    : isReviewerAllowance
+      ? reviewerConfig!.totalQuota
+      : getQuotaForTier(userTier);
+  const rateLimitOptions =
+    isClosedTester
+      ? { dailyLimit: closedTest.dailyQuota }
+      : isReviewerAllowance
+        ? { dailyLimit: reviewerConfig!.dailyQuota }
+        : undefined;
 
   // Check all rate limits (IP + Tier Burst + Daily Safety)
   const rateLimitCheck = await checkAllRateLimits(
@@ -188,12 +213,18 @@ export default async function handler(
           error: 'QUOTA_EXCEEDED',
           message: isClosedTester
             ? `Closed testing limit reached (${quotaLimit} images). Subscribe for more, or wait until next month.`
-            : `You've used all ${quotaLimit} images this month (${userTier} plan). Upgrade your plan or wait until next month.`,
+            : isReviewerAllowance
+              ? `Reviewer unlock limit reached (${quotaLimit} images).`
+              : `You've used all ${quotaLimit} images this month (${userTier} plan). Upgrade your plan or wait until next month.`,
           usage: {
             current: currentCount,
             limit: quotaLimit,
             month: currentMonth,
-            tier: isClosedTester ? 'closed_test' : userTier,
+            tier: isClosedTester
+              ? 'closed_test'
+              : isReviewerAllowance
+                ? 'reviewer_unlock'
+                : userTier,
           },
         });
       }

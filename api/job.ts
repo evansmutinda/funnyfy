@@ -104,6 +104,77 @@ async function handleReportBadOutput(
   });
 }
 
+/** In-app flag for offensive AI output (Play AI-Generated Content policy). */
+async function handleReportOffensive(
+  req: VercelRequest,
+  res: VercelResponse,
+  userId: string,
+  body: JobPostBody,
+) {
+  const jobId = body.jobId || (req.query.id as string) || (req.query.jobId as string);
+  if (!jobId || typeof jobId !== 'string') {
+    return safeErrorResponse(res, 400, 'MISSING_JOB_ID', 'jobId is required');
+  }
+
+  const jobResult = await query<{
+    id: string;
+    user_id: string | null;
+    status: string;
+    output_image_url: string | null;
+    input_image_url: string | null;
+    style_id: string | null;
+  }>(
+    `SELECT id, user_id, status, output_image_url, input_image_url, style_id FROM jobs WHERE id = $1`,
+    [jobId]
+  );
+
+  if (jobResult.rows.length === 0) {
+    return safeErrorResponse(res, 404, 'JOB_NOT_FOUND', 'Job not found');
+  }
+
+  const job = jobResult.rows[0];
+  if (job.user_id && job.user_id !== userId) {
+    return safeErrorResponse(res, 403, 'FORBIDDEN', 'Forbidden');
+  }
+
+  const existing = await query<{ id: string }>(
+    `SELECT id FROM infringements
+     WHERE user_id = $1
+       AND infringement_type = 'user_report'
+       AND details->>'jobId' = $2
+     LIMIT 1`,
+    [userId, jobId]
+  );
+  if (existing.rows.length > 0) {
+    return res.status(200).json({ ok: true, alreadyReported: true });
+  }
+
+  const reason = String(body.reason || 'offensive').slice(0, 120);
+  await query(
+    `INSERT INTO infringements (user_id, infringement_type, details)
+     VALUES ($1, 'user_report', $2)`,
+    [
+      userId,
+      JSON.stringify({
+        jobId,
+        reason,
+        source: 'user',
+        stage: 'user_report',
+        styleId: job.style_id,
+        imageUrl: job.output_image_url || job.input_image_url || null,
+        jobStatus: job.status,
+      }),
+    ]
+  );
+
+  console.warn('[job] User reported offensive output', { jobId, userId, reason });
+
+  return res.status(200).json({
+    ok: true,
+    message: 'Thanks — we received your report.',
+  });
+}
+
 export default async function handler(
   req: VercelRequest,
   res: VercelResponse
@@ -125,6 +196,14 @@ export default async function handler(
       } catch (err) {
         console.error('[job] report-bad-output failed:', err);
         return safeErrorResponse(res, 500, 'REPORT_FAILED', 'Failed to report bad output');
+      }
+    }
+    if (action === 'report-offensive') {
+      try {
+        return await handleReportOffensive(req, res, userId, body);
+      } catch (err) {
+        console.error('[job] report-offensive failed:', err);
+        return safeErrorResponse(res, 500, 'REPORT_FAILED', 'Failed to submit report');
       }
     }
     return safeErrorResponse(res, 400, 'UNKNOWN_ACTION', 'Unknown action');

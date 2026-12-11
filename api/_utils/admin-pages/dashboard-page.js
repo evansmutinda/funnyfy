@@ -33,7 +33,10 @@
     finance: loadFinance,
     growth: loadGrowth,
     cancellations: loadCancellations,
-    users: loadUsers,
+    users: function () {
+      loadUsers();
+      loadUserCountries();
+    },
     jobs: loadJobs,
     styles: loadStyles,
     queue: loadQueue,
@@ -637,19 +640,22 @@
 
       const today = d.costs.today;
       setText('fin-today-cost', fmtMoney(today.costUsd, 2) + ' spent today');
-      setText('fin-today-cap', 'Cap ' + fmtMoney(today.capUsd, 2));
+      setText('fin-today-cap', today.capUsd > 0 ? 'Cap ' + fmtMoney(today.capUsd, 2) : 'No cap');
 
       const capBadge = document.getElementById('fin-cap-badge');
       if (capBadge) {
         if (today.queuePaused) {
           capBadge.className = 'badge badge-red';
           capBadge.textContent = 'Paused';
+        } else if (!(today.capUsd > 0)) {
+          capBadge.className = 'badge badge-green';
+          capBadge.textContent = 'No cap';
         } else {
           capBadge.className = 'badge badge-green';
           capBadge.textContent = today.capPercent + '% used';
         }
       }
-      setCapBar(document.getElementById('fin-cap-bar'), today.capPercent);
+      setCapBar(document.getElementById('fin-cap-bar'), today.capUsd > 0 ? today.capPercent : 0);
 
       const revTable = document.getElementById('fin-revenue-table');
       if (revTable) {
@@ -731,11 +737,19 @@
   function setUsersCount(d, status, tier) {
     const el = document.getElementById('users-count');
     if (!el) return;
-    const n = d && d.ok ? Number(d.total) || 0 : 0;
+    const total = d && d.ok ? Number(d.total) || 0 : 0;
+    const page = d && d.ok ? Number(d.page) || 1 : 1;
+    const limit = d && d.ok ? Number(d.limit) || 20 : 20;
+    const from = total === 0 ? 0 : (page - 1) * limit + 1;
+    const to = Math.min(page * limit, total);
+    const range =
+      total === 0
+        ? '0 of 0'
+        : from + ' to ' + to + ' of ' + total.toLocaleString();
     const parts = [];
     if (status) parts.push(statusLabel(status));
     if (tier) parts.push(tierLabel(tier));
-    el.textContent = n + (parts.length ? ' ' + parts.join(' · ') : ' users');
+    el.textContent = range + (parts.length ? ' · ' + parts.join(' · ') : '');
   }
 
   async function loadUsers() {
@@ -800,6 +814,462 @@
       setRefreshed();
     } catch (e) {
       console.error(e);
+    }
+  }
+
+  // ── Global coverage map (Users page) ──────────────────────────────────────
+  // Country shapes live in /admin-assets/world-map.js (generated, loaded on demand).
+  let geoMetric = 'users';
+  let geoData = null;
+  let geoWorld = null;
+  let geoWorldPromise = null;
+
+  function loadWorldMapData() {
+    if (window.FUNNYFY_WORLD) return Promise.resolve(window.FUNNYFY_WORLD);
+    if (!geoWorldPromise) {
+      geoWorldPromise = new Promise(function (resolve, reject) {
+        const s = document.createElement('script');
+        s.src = '/admin-assets/world-map.js?v=20261204a';
+        s.onload = function () {
+          resolve(window.FUNNYFY_WORLD);
+        };
+        s.onerror = function () {
+          geoWorldPromise = null;
+          reject(new Error('Map data failed to load'));
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return geoWorldPromise;
+  }
+
+  async function loadUserCountries() {
+    const mapEl = document.getElementById('geo-map');
+    if (!mapEl) return;
+    try {
+      const results = await Promise.all([
+        apiFetch('/api/admin?resource=user-countries'),
+        loadWorldMapData(),
+      ]);
+      if (!results[0] || !results[0].ok || !results[1]) throw new Error('Bad response');
+      geoData = results[0];
+      geoWorld = results[1];
+      renderGeo();
+    } catch (e) {
+      console.error(e);
+      if (!geoData) mapEl.innerHTML = '<div class="empty">Could not load the map.</div>';
+    }
+  }
+
+  function renderGeo() {
+    const mapEl = document.getElementById('geo-map');
+    const listEl = document.getElementById('geo-list');
+    const legendEl = document.getElementById('geo-legend');
+    const summaryEl = document.getElementById('geo-summary');
+    if (!geoData || !geoWorld || !mapEl) return;
+
+    const metric = geoMetric;
+    const label = metric === 'active' ? 'subscribers' : 'users';
+    const byCode = {};
+    geoData.countries.forEach(function (c) {
+      byCode[c.code] = c;
+    });
+    const ranked = geoData.countries
+      .filter(function (c) {
+        return c[metric] > 0;
+      })
+      .sort(function (a, b) {
+        return b[metric] - a[metric];
+      });
+    const max = ranked.length ? ranked[0][metric] : 0;
+    // Log scale so one big market does not wash out the small ones.
+    function shade(v) {
+      return (0.3 + 0.7 * (Math.log(1 + v) / Math.log(1 + max))).toFixed(2);
+    }
+
+    const drawn = {};
+    let svg =
+      '<svg viewBox="0 0 ' + geoWorld.w + ' ' + geoWorld.h +
+      '" role="img" aria-label="World map of ' + label + ' by country">';
+    let dots = '';
+    geoWorld.countries.forEach(function (row) {
+      const code = row[0];
+      const c = byCode[code];
+      const v = c ? c[metric] : 0;
+      drawn[code] = true;
+      if (v > 0) {
+        svg +=
+          '<path class="geo-land geo-has" data-geo="' + code + '" style="fill-opacity:' +
+          shade(v) + '" d="' + row[2] + '"/>';
+        // Tiny countries (Singapore, Malta...) are invisible as shapes, so mark them with a dot.
+        if (row[5] < 14) {
+          // Radii are set in geoApplyView so dots keep the same size on screen at any zoom.
+          dots +=
+            '<g data-geo="' + code + '"><circle class="geo-halo" cx="' + row[3] + '" cy="' + row[4] +
+            '"/><circle class="geo-dot" cx="' + row[3] + '" cy="' + row[4] + '"/></g>';
+        }
+      } else {
+        svg += '<path class="geo-land" data-geo="' + code + '" d="' + row[2] + '"/>';
+      }
+    });
+    svg += dots + '</svg>';
+    mapEl.innerHTML =
+      svg +
+      '<div class="geo-zoom">' +
+      '<button type="button" data-geo-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>' +
+      '<button type="button" data-geo-zoom="out" aria-label="Zoom out" title="Zoom out">&minus;</button>' +
+      '<button type="button" data-geo-zoom="reset" aria-label="Reset zoom" title="Reset zoom">' +
+      '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>' +
+      '</div>' +
+      '<div class="geo-tip" id="geo-tip"></div>';
+    geoApplyView();
+
+    const total = ranked.reduce(function (sum, c) {
+      return sum + c[metric];
+    }, 0);
+    const unknown = (geoData.unknown && geoData.unknown[metric]) || 0;
+    const offMap = ranked.filter(function (c) {
+      return !drawn[c.code];
+    });
+
+    if (summaryEl) {
+      summaryEl.textContent =
+        ranked.length + (ranked.length === 1 ? ' country · ' : ' countries · ') + total + ' ' + label;
+    }
+
+    if (listEl) {
+      listEl.innerHTML = ranked.length
+        ? ranked
+            .map(function (c, i) {
+              const pct = Math.max(3, Math.round(Math.sqrt(c[metric] / max) * 100));
+              return (
+                '<li class="geo-row" data-geo="' + esc(c.code) + '">' +
+                '<span class="geo-row-rank">' + (i + 1) + '</span>' +
+                flagImg(c.code) +
+                '<span class="geo-row-name">' + esc(countryName(c.code)) + '</span>' +
+                '<span class="geo-row-val">' + c[metric] + '</span>' +
+                '<span class="geo-row-bar"><i style="width:' + pct + '%"></i></span>' +
+                '</li>'
+              );
+            })
+            .join('')
+        : '<li class="empty" style="padding:24px 8px">No ' + label + ' with a known country yet</li>';
+    }
+
+    if (legendEl) {
+      const notes = ['Log scale', 'Click the map, then scroll or pinch to zoom, drag to pan'];
+      if (unknown) notes.push(unknown + ' with no country recorded');
+      if (offMap.length) {
+        notes.push(
+          'Not drawn: ' +
+            offMap
+              .map(function (c) {
+                return esc(c.code);
+              })
+              .join(', ')
+        );
+      }
+      legendEl.innerHTML =
+        '<div class="geo-legend-scale"><span>Fewer</span><span class="geo-ramp"></span><span>More</span></div>' +
+        '<div class="geo-note">' + notes.join(' · ') + '</div>';
+    }
+  }
+
+  // ── Map zoom and pan ───────────────────────────────────────────────────────
+  // The view is a window (x, y, w, h) into the map's own coordinate space, applied as the SVG viewBox.
+  const GEO_MAX_ZOOM = 10;
+  const GEO_BUTTON_STEP = 1.8;
+  let geoView = null;
+  let geoAnim = 0;
+
+  function geoBase() {
+    return { x: 0, y: 0, w: geoWorld.w, h: geoWorld.h };
+  }
+
+  function geoClampView(v) {
+    const base = geoBase();
+    const w = Math.min(base.w, Math.max(base.w / GEO_MAX_ZOOM, v.w));
+    const h = (w * base.h) / base.w;
+    return {
+      x: Math.min(base.w - w, Math.max(0, v.x)),
+      y: Math.min(base.h - h, Math.max(0, v.y)),
+      w: w,
+      h: h,
+    };
+  }
+
+  function geoApplyView() {
+    const mapEl = document.getElementById('geo-map');
+    const svg = mapEl && mapEl.querySelector(':scope > svg');
+    if (!svg || !geoWorld) return;
+    if (!geoView) geoView = geoBase();
+    svg.setAttribute(
+      'viewBox',
+      [geoView.x, geoView.y, geoView.w, geoView.h]
+        .map(function (n) {
+          return n.toFixed(2);
+        })
+        .join(' ')
+    );
+    // Keep the small-country dots the same size on screen at any zoom.
+    const k = geoView.w / (svg.getBoundingClientRect().width || 650);
+    svg.querySelectorAll('.geo-dot').forEach(function (c) {
+      c.setAttribute('r', (3 * k).toFixed(2));
+    });
+    svg.querySelectorAll('.geo-halo').forEach(function (c) {
+      c.setAttribute('r', (6.5 * k).toFixed(2));
+    });
+    const zoom = geoWorld.w / geoView.w;
+    mapEl.classList.toggle('geo-zoomed', zoom > 1.001);
+    const zin = mapEl.querySelector('[data-geo-zoom="in"]');
+    const zout = mapEl.querySelector('[data-geo-zoom="out"]');
+    const zreset = mapEl.querySelector('[data-geo-zoom="reset"]');
+    if (zin) zin.disabled = zoom >= GEO_MAX_ZOOM - 0.001;
+    if (zout) zout.disabled = zoom <= 1.001;
+    if (zreset) zreset.disabled = zoom <= 1.001;
+  }
+
+  function geoSetView(target, animate) {
+    cancelAnimationFrame(geoAnim);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reduce || !geoView) {
+      geoView = target;
+      geoApplyView();
+      return;
+    }
+    const from = geoView;
+    const t0 = performance.now();
+    const duration = 220;
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const e = 1 - Math.pow(1 - p, 3);
+      geoView = {
+        x: from.x + (target.x - from.x) * e,
+        y: from.y + (target.y - from.y) * e,
+        w: from.w + (target.w - from.w) * e,
+        h: from.h + (target.h - from.h) * e,
+      };
+      geoApplyView();
+      if (p < 1) geoAnim = requestAnimationFrame(step);
+    }
+    geoAnim = requestAnimationFrame(step);
+  }
+
+  // Zoom by `factor` (>1 zooms in) keeping the map point (cx, cy) fixed on screen.
+  function geoZoomAt(factor, cx, cy, animate) {
+    if (!geoWorld) return;
+    const v = geoView || geoBase();
+    const nw = Math.min(geoWorld.w, Math.max(geoWorld.w / GEO_MAX_ZOOM, v.w / factor));
+    const f = nw / v.w;
+    geoSetView(
+      geoClampView({ x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f, w: nw }),
+      animate
+    );
+  }
+
+  function geoPointToMap(clientX, clientY) {
+    const svg = document.querySelector('#geo-map > svg');
+    const v = geoView || geoBase();
+    const r = svg.getBoundingClientRect();
+    return {
+      x: v.x + ((clientX - r.left) / r.width) * v.w,
+      y: v.y + ((clientY - r.top) / r.height) * v.h,
+    };
+  }
+
+  // Zoom in on one country (used when you click it in the ranked list).
+  function geoFocus(code) {
+    const path = document.querySelector('#geo-map path[data-geo="' + code + '"]');
+    if (!path || !geoWorld) return;
+    const base = geoBase();
+    const bb = path.getBBox();
+    const ar = base.w / base.h;
+    const w = Math.max(bb.width * 1.8, bb.height * 1.8 * ar, base.w / 6);
+    const h = (w * base.h) / base.w;
+    geoSetView(
+      geoClampView({ x: bb.x + bb.width / 2 - w / 2, y: bb.y + bb.height / 2 - h / 2, w: w }),
+      true
+    );
+  }
+
+  function geoTipHtml(code) {
+    const c = geoData
+      ? geoData.countries.find(function (x) {
+          return x.code === code;
+        })
+      : null;
+    let html = '<div class="geo-tip-name">' + flagImg(code) + esc(countryName(code)) + '</div>';
+    if (!c) return html + '<div class="geo-tip-row">No users yet</div>';
+    const share = geoData.totalUsers ? Math.round((c.users / geoData.totalUsers) * 1000) / 10 : 0;
+    return (
+      html +
+      '<div class="geo-tip-row"><b>' + c.users + '</b> ' + (c.users === 1 ? 'user' : 'users') + ' · ' + share + '%</div>' +
+      '<div class="geo-tip-row"><b>' + c.active + '</b> ' + (c.active === 1 ? 'subscriber' : 'subscribers') + '</div>'
+    );
+  }
+
+  function geoHighlight(code) {
+    document.querySelectorAll('#geo-map .geo-hl').forEach(function (el) {
+      el.classList.remove('geo-hl');
+    });
+    if (!code) return;
+    const el = document.querySelector('#geo-map path[data-geo="' + code + '"]');
+    if (el) el.classList.add('geo-hl');
+  }
+
+  function initGeoMap() {
+    const mapEl = document.getElementById('geo-map');
+    const listEl = document.getElementById('geo-list');
+    const metricToggle = document.getElementById('geo-metric');
+    if (!mapEl || !listEl) return;
+
+    function hideTip() {
+      const tip = document.getElementById('geo-tip');
+      if (tip) {
+        tip.classList.remove('show');
+        tip.dataset.code = '';
+      }
+    }
+
+    // Drag to pan (only while zoomed in).
+    let drag = null;
+    function endDrag(e) {
+      if (!drag) return;
+      if (e && mapEl.hasPointerCapture && mapEl.hasPointerCapture(drag.id)) {
+        mapEl.releasePointerCapture(drag.id);
+      }
+      drag = null;
+      mapEl.classList.remove('geo-dragging');
+    }
+    mapEl.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !mapEl.classList.contains('geo-zoomed')) return;
+      if (e.target.closest('.geo-zoom')) return;
+      cancelAnimationFrame(geoAnim);
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, view: Object.assign({}, geoView) };
+      mapEl.setPointerCapture(e.pointerId);
+      mapEl.classList.add('geo-dragging');
+      hideTip();
+    });
+    mapEl.addEventListener('pointerup', endDrag);
+    mapEl.addEventListener('pointercancel', endDrag);
+
+    mapEl.addEventListener('pointermove', function (e) {
+      if (drag) {
+        const r = mapEl.querySelector(':scope > svg').getBoundingClientRect();
+        geoView = geoClampView({
+          x: drag.view.x - ((e.clientX - drag.sx) / r.width) * drag.view.w,
+          y: drag.view.y - ((e.clientY - drag.sy) / r.height) * drag.view.h,
+          w: drag.view.w,
+        });
+        geoApplyView();
+        return;
+      }
+      const tip = document.getElementById('geo-tip');
+      const target = e.target.closest ? e.target.closest('[data-geo]') : null;
+      if (!tip || !target) {
+        hideTip();
+        return;
+      }
+      const code = target.getAttribute('data-geo');
+      if (tip.dataset.code !== code) {
+        tip.innerHTML = geoTipHtml(code);
+        tip.dataset.code = code;
+      }
+      tip.classList.add('show');
+      const r = mapEl.getBoundingClientRect();
+      let x = e.clientX - r.left + 14;
+      let y = e.clientY - r.top + 14;
+      if (x + tip.offsetWidth > r.width - 4) x = e.clientX - r.left - tip.offsetWidth - 14;
+      if (y + tip.offsetHeight > r.height - 4) y = e.clientY - r.top - tip.offsetHeight - 14;
+      tip.style.left = Math.max(4, x) + 'px';
+      tip.style.top = Math.max(4, y) + 'px';
+    });
+    mapEl.addEventListener('pointerleave', hideTip);
+
+    // Zoom buttons.
+    mapEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-geo-zoom]');
+      if (!btn || !geoWorld) return;
+      const v = geoView || geoBase();
+      const cx = v.x + v.w / 2;
+      const cy = v.y + v.h / 2;
+      const mode = btn.dataset.geoZoom;
+      if (mode === 'in') geoZoomAt(GEO_BUTTON_STEP, cx, cy, true);
+      else if (mode === 'out') geoZoomAt(1 / GEO_BUTTON_STEP, cx, cy, true);
+      else geoSetView(geoBase(), true);
+    });
+
+    // Double-click zooms in on that spot.
+    mapEl.addEventListener('dblclick', function (e) {
+      if (!geoWorld || e.target.closest('.geo-zoom')) return;
+      const p = geoPointToMap(e.clientX, e.clientY);
+      geoZoomAt(2, p.x, p.y, true);
+    });
+
+    // Scroll wheel zooms while the map has focus (click it or tab to it). Trackpad pinch, and
+    // Ctrl/⌘ + scroll, always zoom. Otherwise the wheel scrolls the page as usual.
+    mapEl.addEventListener(
+      'wheel',
+      function (e) {
+        if (!geoWorld) return;
+        const focused = mapEl.contains(document.activeElement);
+        if (!(focused || e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        cancelAnimationFrame(geoAnim);
+        // Firefox reports wheel steps in lines, not pixels.
+        const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+        const p = geoPointToMap(e.clientX, e.clientY);
+        geoZoomAt(Math.exp(-dy * 0.0025), p.x, p.y, false);
+      },
+      { passive: false }
+    );
+
+    // Keyboard, while the map has focus: + and - zoom, 0 resets, Esc hands the wheel back to the page.
+    mapEl.addEventListener('keydown', function (e) {
+      if (!geoWorld || e.ctrlKey || e.metaKey || e.altKey) return;
+      const v = geoView || geoBase();
+      const cx = v.x + v.w / 2;
+      const cy = v.y + v.h / 2;
+      if (e.key === '+' || e.key === '=') geoZoomAt(GEO_BUTTON_STEP, cx, cy, true);
+      else if (e.key === '-' || e.key === '_') geoZoomAt(1 / GEO_BUTTON_STEP, cx, cy, true);
+      else if (e.key === '0') geoSetView(geoBase(), true);
+      else if (e.key === 'Escape') {
+        if (mapEl.contains(document.activeElement)) document.activeElement.blur();
+        return;
+      } else return;
+      e.preventDefault();
+    });
+
+    // Dots are sized in screen pixels, so refit them when the card changes width.
+    window.addEventListener('resize', function () {
+      if (geoData) geoApplyView();
+    });
+
+    listEl.addEventListener('click', function (e) {
+      const row = e.target.closest('.geo-row');
+      if (row) geoFocus(row.dataset.geo);
+    });
+
+    listEl.addEventListener('mouseover', function (e) {
+      const row = e.target.closest('.geo-row');
+      geoHighlight(row ? row.dataset.geo : null);
+    });
+    listEl.addEventListener('mouseleave', function () {
+      geoHighlight(null);
+    });
+
+    if (metricToggle) {
+      metricToggle.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-geo-metric]');
+        if (!btn) return;
+        geoMetric = btn.dataset.geoMetric;
+        metricToggle.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderGeo();
+      });
     }
   }
 
@@ -873,6 +1343,11 @@
         '<button class="btn btn-ghost btn-sm" type="button" data-action="tier" data-user="' +
         u.id +
         '">Change Tier</button>' +
+        (u.subscription_status === 'active'
+          ? '<button class="btn btn-danger btn-sm" type="button" data-action="revoke" data-user="' +
+            u.id +
+            '">Revoke</button>'
+          : '') +
         '</div>' +
         '<div class="section-title">Support note</div>' +
         '<textarea id="user-note">' +
@@ -968,6 +1443,20 @@
     } else alert(d.error || 'Failed');
   }
 
+  async function adminRevoke(userId) {
+    const reason = askReason('Revoke subscription (set Unsubscribed)');
+    if (!reason) return;
+    if (!confirm('Revoke this user’s plan and set status to Unsubscribed?')) return;
+    const d = await apiFetch('/api/admin?resource=users&action=revoke', {
+      method: 'POST',
+      body: JSON.stringify({ userId: userId, reason: reason }),
+    });
+    if (d.ok) {
+      openUserPanel(userId);
+      loadUsers();
+    } else alert(d.error || 'Failed');
+  }
+
   async function adminSaveNote(userId) {
     const el = document.getElementById('user-note');
     const note = el ? el.value.trim() : '';
@@ -1030,9 +1519,36 @@
     }
   }
 
+  async function saveReviewerUnlock(extra) {
+    const codeInput = document.getElementById('sys-unlock-code');
+    const totalInput = document.getElementById('sys-unlock-total');
+    const dailyInput = document.getElementById('sys-unlock-daily');
+    const enabledInput = document.getElementById('sys-unlock-enabled');
+    const body = Object.assign(
+      {
+        code: codeInput ? codeInput.value : '',
+        totalQuota: totalInput ? totalInput.value : '',
+        dailyQuota: dailyInput ? dailyInput.value : '',
+        enabled: enabledInput ? !!enabledInput.checked : true,
+      },
+      extra || {},
+    );
+    try {
+      const d = await apiFetch('/api/admin?resource=runtime&action=save-reviewer-unlock', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      alert(d.message || (d.ok ? 'Saved' : d.error || 'Failed'));
+      if (d.ok) loadSystem();
+    } catch (e) {
+      alert('Save failed');
+    }
+  }
+
   function renderSystem(d) {
     const dep = d.deployment || {};
     const closed = d.closedTest || {};
+    const unlock = d.reviewerUnlock || {};
     const ver = d.appVersion || {};
     const spend = d.spending || {};
     setText('sys-host', dep.host || '—');
@@ -1054,6 +1570,25 @@
     }
     setText('sys-closed-total', closed.enabled ? String(closed.totalQuota) : '0 (paywall)');
     setText('sys-closed-daily', closed.enabled ? String(closed.dailyQuota) : '—');
+    const unlockBadge = document.getElementById('sys-unlock-badge');
+    if (unlockBadge) {
+      unlockBadge.textContent = unlock.enabled ? 'On' : 'Off';
+      unlockBadge.className = 'badge ' + (unlock.enabled ? 'badge-green' : 'badge-gray');
+    }
+    const unlockCode = document.getElementById('sys-unlock-code');
+    const unlockTotal = document.getElementById('sys-unlock-total');
+    const unlockDaily = document.getElementById('sys-unlock-daily');
+    const unlockEnabled = document.getElementById('sys-unlock-enabled');
+    if (unlockCode) unlockCode.value = unlock.code || '';
+    if (unlockTotal) unlockTotal.value = unlock.totalQuota != null ? String(unlock.totalQuota) : '6';
+    if (unlockDaily) unlockDaily.value = unlock.dailyQuota != null ? String(unlock.dailyQuota) : '2';
+    if (unlockEnabled) unlockEnabled.checked = unlock.enabled !== false;
+    const unlockMeta = [];
+    if (unlock.updatedAt) {
+      unlockMeta.push('Updated ' + String(unlock.updatedAt).replace('T', ' ').slice(0, 19) + ' UTC');
+    }
+    if (unlock.updatedBy) unlockMeta.push('by ' + String(unlock.updatedBy).slice(0, 8));
+    setText('sys-unlock-meta', unlockMeta.length ? unlockMeta.join(' · ') : 'Not saved yet — Save to create a code.');
     const latestInput = document.getElementById('sys-latest-input');
     const minRequiredInput = document.getElementById('sys-min-required-input');
     const minCatalogInput = document.getElementById('sys-min-catalog-input');
@@ -1079,7 +1614,7 @@
         (env.minRequiredAppVersion || 'Off'),
     );
     setText('sys-version-meta', metaBits.join(' · '));
-    setText('sys-cap', fmtMoney(spend.capUsd, 2));
+    setText('sys-cap', spend.capUsd > 0 ? fmtMoney(spend.capUsd, 2) : 'None');
     setText('sys-today', fmtMoney(spend.todayCostUsd, 2));
     setText('sys-pause', spend.paused ? (spend.pauseReason || 'Paused') : 'Running');
     const pauseBadge = document.getElementById('sys-pause-badge');
@@ -1572,8 +2107,10 @@
             '<td style="white-space:nowrap">' +
             fmtDate(row.created_at) +
             '</td>' +
-            '<td><span class="badge badge-amber">' +
-            esc(row.infringement_type) +
+            '<td><span class="badge ' +
+            (row.infringement_type === 'user_report' ? 'badge-indigo' : 'badge-amber') +
+            '">' +
+            esc(row.infringement_type === 'user_report' ? 'user report' : row.infringement_type) +
             '</span></td>' +
             '<td>' +
             (row.user_id ? idLine(row.user_id) : '—') +
@@ -1938,7 +2475,7 @@
   }
 
   function statusLabel(s) {
-    if (!s || s === 'trial') return 'Unsubscribed';
+    if (!s || s === 'trial' || s === 'unsubscribed') return 'Unsubscribed';
     return cap(s);
   }
 
@@ -1958,6 +2495,7 @@
       {
         active: 'badge-green',
         trial: 'badge-gray',
+        unsubscribed: 'badge-gray',
         canceled: 'badge-amber',
         expired: 'badge-red',
         completed: 'badge-green',
@@ -2021,6 +2559,7 @@
     });
   }
   updateCurrencyToggleUi();
+  initGeoMap();
 
   loadExchangeRate().then(function () {
     refreshMoneyDisplays();
@@ -2050,6 +2589,26 @@
   if (versionSaveBtn) versionSaveBtn.addEventListener('click', saveAppVersionGates);
   const versionResetBtn = document.getElementById('sys-version-reset');
   if (versionResetBtn) versionResetBtn.addEventListener('click', resetAppVersionGates);
+  const unlockSaveBtn = document.getElementById('sys-unlock-save');
+  if (unlockSaveBtn) unlockSaveBtn.addEventListener('click', function () { saveReviewerUnlock(); });
+  const unlockRotateBtn = document.getElementById('sys-unlock-rotate');
+  if (unlockRotateBtn) {
+    unlockRotateBtn.addEventListener('click', function () {
+      if (!confirm('Generate a new unlock code? The old code stops working immediately. Update Play Sign-in details.')) return;
+      saveReviewerUnlock({ rotate: true });
+    });
+  }
+  const unlockCopyBtn = document.getElementById('sys-unlock-copy');
+  if (unlockCopyBtn) {
+    unlockCopyBtn.addEventListener('click', function () {
+      const codeInput = document.getElementById('sys-unlock-code');
+      const value = codeInput ? String(codeInput.value || '') : '';
+      if (!value) return;
+      copyText(value).then(function (ok) {
+        if (ok) alert('Copied unlock code');
+      });
+    });
+  }
 
   document.body.addEventListener('click', function (e) {
     const copy = e.target.closest('[data-copy]');
@@ -2097,6 +2656,7 @@
       if (act === 'ban' || act === 'unban') adminAction(act, uid);
       if (act === 'quota') adminAdjustQuota(uid);
       if (act === 'tier') adminChangeTier(uid);
+      if (act === 'revoke') adminRevoke(uid);
       if (act === 'note') adminSaveNote(uid);
       return;
     }

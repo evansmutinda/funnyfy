@@ -46,18 +46,19 @@ export default {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: DARK_BG,
       },
-      permissions: [
-        'CAMERA',
-        'READ_EXTERNAL_STORAGE',
-        'WRITE_EXTERNAL_STORAGE',
-        'READ_MEDIA_IMAGES',
-      ],
-      // FunnyFy only needs photos — strip audio/music (and unused video) from deps.
+      // Camera for capture only. Gallery pick uses the Android photo picker (no READ_MEDIA_*).
+      permissions: ['CAMERA'],
+      // Play Photo/Video policy: never ship broad gallery read. Strip merges from
+      // expo-media-library / image-crop-picker / older storage APIs.
       blockedPermissions: [
+        'android.permission.READ_MEDIA_IMAGES',
+        'android.permission.READ_MEDIA_VIDEO',
         'android.permission.READ_MEDIA_AUDIO',
+        'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
         'android.permission.RECORD_AUDIO',
         'android.permission.MODIFY_AUDIO_SETTINGS',
-        'android.permission.READ_MEDIA_VIDEO',
       ],
     },
     androidNavigationBar: {
@@ -127,10 +128,10 @@ export default {
       [
         'expo-media-library',
         {
+          // Save to device album (write). Broad READ_MEDIA_* is blocked in android.blockedPermissions.
           photosPermission: 'Allow FunnyFy to access your photos.',
           savePhotosPermission: 'Allow FunnyFy to save your images.',
-          isAccessMediaLocationEnabled: true,
-          granularPermissions: ['photo'],
+          isAccessMediaLocationEnabled: false,
         },
       ],
     ],

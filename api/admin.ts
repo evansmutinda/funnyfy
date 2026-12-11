@@ -9,7 +9,7 @@
 //   POST /api/admin?resource=queue-stats&action=resume  (clear Replicate billing pause)
 //   GET  /api/admin?resource=security-logs
 //   GET  /api/admin?resource=users
-//   POST /api/admin?resource=users&action=ban|unban|quota|tier
+//   POST /api/admin?resource=users&action=ban|unban|quota|tier|revoke
 //   GET  /api/admin?resource=finance
 //   GET  /api/admin?resource=growth
 //   GET  /api/admin?resource=moderation
@@ -35,6 +35,10 @@ import { getUsdToKesRate } from './_utils/exchange-rate';
 import { getModelDisplayLabel } from './_utils/job-cost';
 import { MODEL_COST_USD, getModelCost } from './_utils/cost-protection';
 import { getClosedTestQuotaConfig, getClosedTestUsage } from './_utils/closed-test-quota';
+import {
+  getReviewerUnlockConfig,
+  setReviewerUnlockConfig,
+} from './_utils/reviewer-unlock';
 import {
   clearAppVersionOverrides,
   getAppVersionAdminView,
@@ -476,6 +480,49 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ ok: true, rows: feedback.rows, counts: feedback.counts });
     }
 
+    // Per-country user counts for the Users page world map.
+    if (resource === 'user-countries') {
+      await ensureUserCountryColumn();
+      const result = await query<{ country: string | null; users: number; active: number }>(
+        `SELECT country,
+                COUNT(*)::int AS users,
+                COUNT(*) FILTER (WHERE subscription_status = 'active')::int AS active
+         FROM (
+           SELECT u.subscription_status,
+                  UPPER(COALESCE(u.country_code, (
+                    SELECT h.metadata->>'countryCode'
+                    FROM subscription_history h
+                    WHERE h.user_id = u.id
+                      AND COALESCE(h.metadata->>'countryCode', '') <> ''
+                    ORDER BY h.created_at DESC
+                    LIMIT 1
+                  ))) AS country
+           FROM users u
+         ) t
+         GROUP BY country`
+      );
+      const countries: { code: string; users: number; active: number }[] = [];
+      let unknownUsers = 0;
+      let unknownActive = 0;
+      let totalUsers = 0;
+      for (const row of result.rows) {
+        totalUsers += row.users;
+        if (row.country && /^[A-Z]{2}$/.test(row.country)) {
+          countries.push({ code: row.country, users: row.users, active: row.active });
+        } else {
+          unknownUsers += row.users;
+          unknownActive += row.active;
+        }
+      }
+      countries.sort((a, b) => b.users - a.users);
+      return res.status(200).json({
+        ok: true,
+        countries,
+        unknown: { users: unknownUsers, active: unknownActive },
+        totalUsers,
+      });
+    }
+
     if (resource === 'users') {
       await ensureUserCountryColumn();
       if (req.method === 'POST') {
@@ -598,6 +645,45 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             nextTier: tier,
           }, body.userId);
           return res.status(200).json({ ok: true, message: 'Tier updated' });
+        }
+        if (action === 'revoke') {
+          if (!body.userId) return safeErrorResponse(res, 400, 'MISSING_USER_ID');
+          const before = await query<{
+            subscription_tier: string | null;
+            subscription_status: string | null;
+          }>(
+            `SELECT subscription_tier, subscription_status FROM users WHERE id = $1`,
+            [body.userId]
+          );
+          if (!before.rows[0]) return safeErrorResponse(res, 404, 'USER_NOT_FOUND');
+          // Trial is disabled — revoke lands on unsubscribed / no plan.
+          await query(
+            `UPDATE users
+             SET subscription_status = 'unsubscribed',
+                 subscription_tier = 'trial',
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [body.userId]
+          );
+          const revokedSubs = await query<{ id: string }>(
+            `UPDATE subscriptions
+             SET status = 'canceled',
+                 canceled_at = COALESCE(canceled_at, NOW()),
+                 cancel_at_period_end = FALSE,
+                 current_period_end = LEAST(COALESCE(current_period_end, NOW()), NOW()),
+                 updated_at = NOW()
+             WHERE user_id = $1 AND status = 'active'
+             RETURNING id`,
+            [body.userId]
+          );
+          await logAdminAction(req, adminId, 'admin_revoke', true, {
+            reason,
+            previousTier: before.rows[0].subscription_tier,
+            previousStatus: before.rows[0].subscription_status,
+            nextStatus: 'unsubscribed',
+            subscriptionsCanceled: revokedSubs.rows.length,
+          }, body.userId);
+          return res.status(200).json({ ok: true, message: 'Subscription revoked' });
         }
         if (action === 'note') {
           if (!body.userId) return safeErrorResponse(res, 400, 'MISSING_USER_ID');
@@ -1308,10 +1394,55 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           }
         }
 
+        if (action === 'save-reviewer-unlock') {
+          try {
+            const reviewerUnlock = await setReviewerUnlockConfig(
+              {
+                code: body.code != null ? String(body.code) : undefined,
+                enabled: body.enabled != null ? Boolean(body.enabled) : undefined,
+                totalQuota:
+                  body.totalQuota != null && body.totalQuota !== ''
+                    ? Number(body.totalQuota)
+                    : undefined,
+                dailyQuota:
+                  body.dailyQuota != null && body.dailyQuota !== ''
+                    ? Number(body.dailyQuota)
+                    : undefined,
+                rotate: Boolean(body.rotate),
+              },
+              adminId,
+            );
+            await logAdminAction(req, adminId, 'admin_reviewer_unlock_save', true, {
+              enabled: reviewerUnlock.enabled,
+              totalQuota: reviewerUnlock.totalQuota,
+              dailyQuota: reviewerUnlock.dailyQuota,
+              rotated: Boolean(body.rotate),
+            });
+            return res.status(200).json({
+              ok: true,
+              message: body.rotate
+                ? 'New reviewer unlock code generated.'
+                : 'Reviewer unlock settings saved.',
+              reviewerUnlock,
+            });
+          } catch (err: any) {
+            if (String(err?.message || '') === 'INVALID_CODE') {
+              return safeErrorResponse(
+                res,
+                400,
+                'INVALID_CODE',
+                'Code must be 4–32 letters or numbers (no spaces).',
+              );
+            }
+            throw err;
+          }
+        }
+
         return safeErrorResponse(res, 400, 'UNKNOWN_ACTION', `Unknown action: ${action}`);
       }
 
       const closedTest = getClosedTestQuotaConfig();
+      const reviewerUnlock = await getReviewerUnlockConfig();
       const appVersion = await getAppVersionAdminView();
       const pauseCheck = await shouldPauseQueue();
       const sha = process.env.VERCEL_GIT_COMMIT_SHA || '';
@@ -1328,6 +1459,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           enabled: closedTest.enabled,
           totalQuota: closedTest.totalQuota,
           dailyQuota: closedTest.enabled ? closedTest.dailyQuota : 0,
+        },
+        reviewerUnlock: {
+          enabled: reviewerUnlock.enabled,
+          code: reviewerUnlock.code,
+          totalQuota: reviewerUnlock.totalQuota,
+          dailyQuota: reviewerUnlock.dailyQuota,
+          updatedAt: reviewerUnlock.updatedAt,
+          updatedBy: reviewerUnlock.updatedBy,
         },
         appVersion: {
           latestAppVersion: appVersion.latestAppVersion,

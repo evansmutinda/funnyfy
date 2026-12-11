@@ -328,8 +328,10 @@ export async function recordContentInfringement(
        VALUES ($1, 'nsfw', $2)`,
       [userId, JSON.stringify(details)]
     );
+    // User content reports must not count toward the auto-ban threshold.
     const countResult = await query<{ count: string }>(
-      `SELECT COUNT(*)::text AS count FROM infringements WHERE user_id = $1`,
+      `SELECT COUNT(*)::text AS count FROM infringements
+       WHERE user_id = $1 AND infringement_type = 'nsfw'`,
       [userId]
     );
     const infCount = parseInt(countResult.rows[0]?.count ?? '0', 10);
