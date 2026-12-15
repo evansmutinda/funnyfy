@@ -1802,7 +1802,7 @@ function AppContent() {
   );
 
   const handleReportOffensive = useCallback(
-    async ({ jobId, reason } = {}) => {
+    async ({ jobId, reason, explanation } = {}) => {
       const resolvedJobId = jobId || result?.jobId || pendingJobId || null;
       if (!resolvedJobId || !authTokenRef.current) return false;
       try {
@@ -1815,6 +1815,7 @@ function AppContent() {
               action: 'report-offensive',
               jobId: resolvedJobId,
               reason: reason || 'offensive',
+              explanation: explanation || '',
             }),
           }
         );

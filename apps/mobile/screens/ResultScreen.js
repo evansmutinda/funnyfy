@@ -146,17 +146,26 @@ export default function ResultScreen({
     }
     showDialog({
       title: 'Report this image?',
-      message: 'Flag this result if it looks offensive or inappropriate. We’ll review it.',
+      message:
+        'Flag this result if it looks offensive, inappropriate, or infringes rights. Tell us what went wrong so we can review it.',
+      promptPlaceholder: 'Describe the issue (optional)',
+      promptMaxLength: 500,
+      promptRequired: false,
       cancelLabel: 'Cancel',
       confirmLabel: 'Report',
       onCancel: closeDialog,
-      onConfirm: async () => {
+      onConfirm: async (payload) => {
         closeDialog();
         setReporting(true);
+        const explanation =
+          payload && typeof payload === 'object' && typeof payload.text === 'string'
+            ? payload.text
+            : '';
         try {
           const ok = await onReportOffensive({
             jobId: job?.id || result?.jobId || null,
             reason: 'offensive',
+            explanation,
           });
           if (ok !== false) {
             setHasReported(true);
@@ -590,29 +599,6 @@ export default function ResultScreen({
               </View>
             ) : null}
 
-            {hasResult && !loading && !previewError && onReportOffensive ? (
-              <PressScale
-                style={[
-                  styles.resultReportBtn,
-                  hasReported && styles.resultReportBtnReported,
-                  reporting && styles.buttonDisabled,
-                ]}
-                onPress={handleReportPress}
-                disabled={reporting || hasReported}
-                accessibilityLabel={hasReported ? 'Content reported' : 'Report offensive content'}
-                accessibilityRole="button"
-              >
-                {reporting ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Feather
-                    name={hasReported ? 'check' : 'flag'}
-                    size={16}
-                    color={hasReported ? '#6EE7B7' : '#FFFFFF'}
-                  />
-                )}
-              </PressScale>
-            ) : null}
           </View>
         </View>
       </View>
@@ -639,9 +625,9 @@ export default function ResultScreen({
         ) : null}
 
         {/*
-          Result actions — one row: Photo, Style, Again, then Save / Share
-          once a result exists. Save / Share stay hidden while generating.
-          Previous order was Photo / Again / Style.
+          Result actions — one row: Photo, Style, Again, Report, then Save / Share.
+          Report is labeled for Play AI-Generated Content policy discoverability.
+          Save / Share stay hidden while generating.
         */}
         {hasResult ? (
           <View style={styles.resultAltActionsRow}>
@@ -679,6 +665,38 @@ export default function ResultScreen({
               >
                 <Feather name="refresh-cw" size={16} color="#FFFFFF" />
                 <Text style={styles.resultAltActionText} numberOfLines={1}>Again</Text>
+              </PressScale>
+            ) : null}
+            {!loading && !previewError && onReportOffensive ? (
+              <PressScale
+                style={[
+                  styles.resultAltAction,
+                  hasReported && styles.resultAltActionSaved,
+                  (reporting || hasReported) && styles.buttonDisabled,
+                ]}
+                onPress={handleReportPress}
+                disabled={reporting || hasReported}
+                accessibilityLabel={hasReported ? 'Content reported' : 'Report offensive content'}
+                accessibilityRole="button"
+              >
+                {reporting ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Feather
+                    name={hasReported ? 'check' : 'flag'}
+                    size={16}
+                    color={hasReported ? '#10B981' : '#FFFFFF'}
+                  />
+                )}
+                <Text
+                  style={[
+                    styles.resultAltActionText,
+                    hasReported && styles.resultAltActionSavedText,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {reporting ? '…' : hasReported ? 'Reported' : 'Report'}
+                </Text>
               </PressScale>
             ) : null}
             {!loading ? (

@@ -1,6 +1,7 @@
 # FunnyFy App - Current Status
 
-**Last Updated**: July 2026  
+**Last Updated**: December 2026  
+
 **Version**: see [`apps/mobile/version.json`](../apps/mobile/version.json) (single source of truth — do not hardcode semver in docs)  
 **Status**: Feature-Complete – Ready for App Store Submission
 
@@ -14,7 +15,7 @@ FunnyFy is a React Native mobile application that transforms user photos into AI
 
 ## ✅ Completed Features
 
-### Mobile App (React Native/Expo SDK 52)
+### Mobile App (React Native/Expo SDK 54)
 - ✅ Cross-platform app (Android & iOS)
 - ✅ **Native splash** (`expo-splash-screen`): solid `#0B0F19` until fonts + auth; no in-app splash component
 - ✅ **Netflix-style style picker**: category rows + horizontal tiles + "See all" grid; dark `#0B0F19` shell
@@ -40,7 +41,7 @@ FunnyFy is a React Native mobile application that transforms user photos into AI
 - ✅ **Full Privacy Policy** and **Terms of Service** (13 sections each, in-app)
 - ✅ **Menu** (`MenuModal.js`): Gallery, Usage, Subscription, **Share app**, Privacy, Terms, Contact us
 - ✅ **Dark-first UI** (`#0B0F19`): Style, Upload, Review, Result, Gallery, Info, Subscription, Splash, app shell
-- ✅ **Trial soft warnings**: Banner/toast when 1 free generation remains
+- ✅ **Subscription gate**: generation requires an active plan (closed-test / reviewer unlock are the only free paths)
 - ✅ **Auto versioning**: `version.json` + bump scripts + Cursor rule; `app.config.js` reads the same file
 - ✅ **Android nav bar**: solid `#0B0F19` (matches app shell)
 
@@ -178,7 +179,7 @@ Full table (ids, models, comparison pairs, deploy steps): **`MD/STYLES.md`**
 ## 🏗️ Architecture
 
 ### Current Stack
-- **Mobile**: React Native (Expo SDK 52)
+- **Mobile**: React Native (Expo SDK 54)
 - **Backend**: Vercel serverless (Node.js/TypeScript)
 - **API**: Replicate for image generation
 - **Database**: Supabase (Postgres)

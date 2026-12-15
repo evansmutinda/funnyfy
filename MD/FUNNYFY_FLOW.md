@@ -1,7 +1,7 @@
 # FunnyFy System Flow
 
 **Status:** Living reference  
-**Last updated:** July 2026  
+**Last updated:** December 2026  
 **Related:** `DATABASE_SCHEMA.md`, `SERVER_ARCHITECTURE_EXPLANATION.md`, `REVENUECAT_SETUP.md`
 
 A visual map of how the mobile app, API, billing, generation pipeline, and admin dashboard connect. Use this when the project feels bigger than “upload a photo, get a funny image.”
@@ -27,23 +27,25 @@ A visual map of how the mobile app, API, billing, generation pipeline, and admin
 ```mermaid
 flowchart TB
   subgraph Mobile["📱 Mobile App"]
-    A[User opens app] --> B{Trial or paid?}
-    B -->|Trial| C[3 free gens]
-    B -->|Paid| D[Starter / Popular / Pro]
-    C --> E[Pick style + upload photo]
-    D --> E
-    E --> F[Subscribe via RevenueCat]
-    F --> G[Request generation]
+    A[User opens app] --> B{Subscribed?}
+    B -->|No| C[Paywall — subscribe to generate]
+    B -->|Yes| D[Starter / Popular / Pro]
+    C --> F[Subscribe via RevenueCat]
+    F --> D
+    D --> E[Pick style + upload photo]
+    E --> G[Request generation]
   end
 
   subgraph API["⚙️ Vercel API"]
     G --> H["/api/enqueue"]
-    H --> I{Quota OK?}
-    I -->|No| J[Reject — limit reached]
-    I -->|Yes| K[Create job in DB — pending]
+    H --> I{Active sub or closed-test / reviewer?}
+    I -->|No| J[Reject — subscription required]
+    I -->|Yes| I2{Quota OK?}
+    I2 -->|No| J2[Reject — limit reached]
+    I2 -->|Yes| K[Create job in DB — pending]
     K --> L[Cron: process-queue]
     L --> M{Daily spend cap OK?}
-    M -->|No| N[Pause queue]
+    M -->|No| N[Requeue job / pause when at cap]
     M -->|Yes| O[process-job → Replicate]
     O --> P{Result?}
     P -->|Success| Q[Sightengine moderation]
@@ -194,7 +196,7 @@ flowchart LR
 **Notes**
 
 - MRR/ARR in admin are **estimates** from active subs × rounded tier prices ($5 / $10 / $25), not RevenueCat ledger reconciliation.
-- Trial users generate cost but contribute **$0** subscription revenue (called out on Finance page).
+- Generation requires an **active subscription**, except closed-test quota and reviewer unlock allowances.
 - Failed jobs always cost **$0** (no Replicate charge recorded).
 
 ---
@@ -220,7 +222,7 @@ flowchart LR
 | Renewal | `subscription_history` renewed event, period dates |
 | Cancel | `cancel_at_period_end`, `canceled_at`, history event |
 | Expire | `subscription_status = expired` on user + subscription |
-| Trial | `subscription_status = trial`, `trial_generations_used` capped at 3 |
+| No active sub | Enqueue returns `SUBSCRIPTION_REQUIRED` (closed-test / reviewer unlock are the only exceptions) |
 
 ---
 

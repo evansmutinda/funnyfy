@@ -18,6 +18,7 @@ type JobPostBody = {
   action?: string;
   jobId?: string;
   reason?: string;
+  explanation?: string;
 };
 
 function parseJobPostBody(req: VercelRequest): JobPostBody | null {
@@ -150,6 +151,10 @@ async function handleReportOffensive(
   }
 
   const reason = String(body.reason || 'offensive').slice(0, 120);
+  const explanation = String(body.explanation || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 500);
   await query(
     `INSERT INTO infringements (user_id, infringement_type, details)
      VALUES ($1, 'user_report', $2)`,
@@ -158,6 +163,7 @@ async function handleReportOffensive(
       JSON.stringify({
         jobId,
         reason,
+        ...(explanation ? { explanation } : {}),
         source: 'user',
         stage: 'user_report',
         styleId: job.style_id,
@@ -167,7 +173,12 @@ async function handleReportOffensive(
     ]
   );
 
-  console.warn('[job] User reported offensive output', { jobId, userId, reason });
+  console.warn('[job] User reported offensive output', {
+    jobId,
+    userId,
+    reason,
+    hasExplanation: Boolean(explanation),
+  });
 
   return res.status(200).json({
     ok: true,

@@ -13,7 +13,8 @@
         "SENTRY_ORG": "funnyfy",
         "SENTRY_PROJECT": "react-native",
         "EXPO_PUBLIC_API_URL": "https://funnyfyapp.vercel.app",
-        "EXPO_PUBLIC_SENTRY_ENV": "production"
+        "EXPO_PUBLIC_SENTRY_ENV": "production",
+        "EXPO_PUBLIC_SENTRY_ENABLED": "true"
       },
       "android": {
         "buildType": "apk"
@@ -24,7 +25,8 @@
         "SENTRY_ORG": "funnyfy",
         "SENTRY_PROJECT": "react-native",
         "EXPO_PUBLIC_API_URL": "https://funnyfyapp.vercel.app",
-        "EXPO_PUBLIC_SENTRY_ENV": "production"
+        "EXPO_PUBLIC_SENTRY_ENV": "production",
+        "EXPO_PUBLIC_SENTRY_ENABLED": "true"
       },
       "android": {
         "buildType": "app-bundle"

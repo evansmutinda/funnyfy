@@ -1,6 +1,6 @@
 {
   "name": "funnyfy-mobile",
-  "version": "1.3.30",
+  "version": "1.3.33",
   "private": true,
   "main": "index.js",
   "scripts": {

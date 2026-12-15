@@ -2097,7 +2097,13 @@
               return v.category + ' ' + Math.round((v.score || 0) * 100) + '%';
             })
             .join(', ');
-          const summary = [row.source, row.stage, flags].filter(Boolean).join(' · ') || '—';
+          const userNote = row.explanation
+            ? String(row.explanation).slice(0, 160)
+            : row.reason && row.reason !== 'offensive'
+              ? String(row.reason).slice(0, 160)
+              : '';
+          const summary =
+            [row.source, row.stage, flags, userNote].filter(Boolean).join(' · ') || '—';
           const image = safeImageUrl(row.imageUrl);
           return (
             '<tr>' +

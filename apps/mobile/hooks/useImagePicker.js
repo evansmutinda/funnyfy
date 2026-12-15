@@ -4,6 +4,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ExpoImagePicker from 'expo-image-picker';
 import { useNotifications } from '../components/NotificationProvider';
+import { captureAppError } from '../utils/sentry';
 
 /**
  * Native builds: react-native-image-crop-picker → uCrop.
@@ -104,9 +105,17 @@ async function pickWithSystemPicker(useCamera, { allowsEditing }) {
   return ExpoImagePicker.launchImageLibraryAsync(pickerOptions);
 }
 
+/**
+ * uCrop / openCropper need a scheme (`file://` or `content://`).
+ * expo-image-picker returns `file:///...` cache URIs; stripping that prefix
+ * leaves a bare path that Android treats as scheme-less and crop fails.
+ */
 function uriToCropPath(uri) {
   if (!uri) return uri;
-  return uri.startsWith('file://') ? uri.replace('file://', '') : uri;
+  const value = String(uri);
+  if (/^(file|content|ph|assets-library):/i.test(value)) return value;
+  if (value.startsWith('/')) return `file://${value}`;
+  return value;
 }
 
 /**
@@ -117,7 +126,7 @@ async function pickThenCropNative(useCamera) {
   if (useCamera) {
     const picked = await ImageCropPicker.openCamera({ ...PICKER_BASE, cropping: false });
     return ImageCropPicker.openCropper({
-      path: picked.path,
+      path: uriToCropPath(picked.path),
       ...CROP_UI,
     });
   }
@@ -175,6 +184,7 @@ export default function useImagePicker() {
     } catch (err) {
       if (isCancelled(err)) return null;
       console.error('Image pick error:', err);
+      captureAppError(err, { source: 'image-picker', useCamera: sourceKey === 'camera' });
       const message = err?.message?.includes('permission')
         ? err.message
         : 'Failed to pick image.';

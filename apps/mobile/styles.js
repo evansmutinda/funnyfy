@@ -1339,12 +1339,34 @@ const styles = StyleSheet.create({
   },
 
   
+  dialogKeyboardAvoid: {
+    flex: 1,
+  },
+
   dialogBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+  },
+
+  dialogMessageWithPrompt: {
+    marginBottom: 12,
+  },
+
+  dialogPromptInput: {
+    minHeight: 88,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: PAPER,
+    fontSize: 15,
+    lineHeight: 21,
+    textAlignVertical: 'top',
+    marginBottom: 20,
   },
 
   
@@ -3660,28 +3682,7 @@ const styles = StyleSheet.create({
     zIndex: 4,
   },
 
-  resultReportBtn: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(11, 15, 25, 0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 6,
-  },
-
-  resultReportBtnReported: {
-    backgroundColor: 'rgba(16, 185, 129, 0.28)',
-    borderColor: 'rgba(16, 185, 129, 0.45)',
-  },
-
-  
-    resultLoadingStatusHint: {
+  resultLoadingStatusHint: {
     fontFamily: FONT_PLUS_JAKARTA,
     fontSize: 12,
     fontWeight: '500',

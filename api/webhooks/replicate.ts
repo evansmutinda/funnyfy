@@ -14,6 +14,7 @@ import {
   applyReplicatePredictionToJob,
   type JobSyncRow,
 } from '../_utils/replicate-sync';
+import { archiveJobOutput } from '../_utils/drive-archive';
 import { setSecurityHeaders, safeErrorResponse } from '../_utils/security';
 
 const REPLICATE_WEBHOOK_SECRET = (process.env.REPLICATE_WEBHOOK_SECRET || '').trim();
@@ -114,6 +115,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (job.status === 'completed' && job.output_image_url) {
+      await archiveJobOutput(job.id);
       return res.status(200).json({ ok: true, alreadyCompleted: true, jobId: job.id });
     }
 

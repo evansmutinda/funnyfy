@@ -11,6 +11,10 @@
  * In Google Cloud, the OAuth client must allow this redirect:
  *   http://127.0.0.1:42813/callback
  * Add funnyfyappgdrives as a test user, then sign in as that account.
+ *
+ * Publish the OAuth consent screen (Audience → Publish app). While the app
+ * stays in Testing, Google expires the refresh token after 7 days and Drive
+ * copies stop with "invalid_grant". drive.file does not need verification.
  */
 
 const http = require('http');

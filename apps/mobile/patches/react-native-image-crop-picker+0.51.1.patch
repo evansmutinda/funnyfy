@@ -1,8 +1,22 @@
 diff --git a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java
-index b9c494e..4b13717 100644
+index b9c494e..9d4c1e2 100644
 --- a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java
 +++ b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java
-@@ -841,7 +841,10 @@ class ImageCropPicker implements ActivityEventListener {
+@@ -231,10 +231,9 @@ class ImageCropPicker implements ActivityEventListener {
+         List<String> missingPermissions = new ArrayList<>();
+         List<String> supportedPermissions = new ArrayList<>(requiredPermissions);
+ 
+-        // android 11 introduced scoped storage, and WRITE_EXTERNAL_STORAGE no longer works there
+-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) {
+-            supportedPermissions.remove(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+-        }
++        // Crop/camera temp files live in app cache. Play builds also strip
++        // WRITE_EXTERNAL_STORAGE, so requesting it can only fail the crop.
++        supportedPermissions.remove(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+ 
+         for (String permission : supportedPermissions) {
+             int status = ActivityCompat.checkSelfPermission(activity, permission);
+@@ -841,7 +840,10 @@ class ImageCropPicker implements ActivityEventListener {
  
              if (resultUri != null) {
                  try {

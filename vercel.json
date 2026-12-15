@@ -16,7 +16,7 @@
       "maxDuration": 10
     },
     "api/webhooks/*.ts": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/cron/*.ts": {
       "maxDuration": 60

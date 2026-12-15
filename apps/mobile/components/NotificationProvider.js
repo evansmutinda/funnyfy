@@ -105,6 +105,10 @@ export default function NotificationProvider({ children }) {
         neutralLabel={dialog.neutralLabel}
         neutralDestructive={dialog.neutralDestructive}
         checkboxLabel={dialog.checkboxLabel}
+        promptPlaceholder={dialog.promptPlaceholder}
+        promptMaxLength={dialog.promptMaxLength}
+        promptRequired={dialog.promptRequired}
+        promptMultiline={dialog.promptMultiline}
         confirmLabel={dialog.confirmLabel}
         destructive={dialog.destructive}
         hideCancel={dialog.hideCancel}
@@ -116,8 +120,8 @@ export default function NotificationProvider({ children }) {
         onNeutral={() => {
           if (dialog.onNeutral) dialog.onNeutral();
         }}
-        onConfirm={(checked) => {
-          if (dialog.onConfirm) dialog.onConfirm(checked);
+        onConfirm={(payload) => {
+          if (dialog.onConfirm) dialog.onConfirm(payload);
           else closeDialog();
         }}
       />

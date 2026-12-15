@@ -7,6 +7,7 @@ import { getStyleById } from '../_utils/styles-config';
 import { verifyJWT } from '../_utils/security';
 import { creditUsageForJob } from '../_utils/usage';
 import { recoverStaleProcessingJobs } from '../_utils/replicate-sync';
+import { retryUnarchivedDriveJobs } from '../_utils/drive-archive';
 import { checkQueueKickRateLimit, purgeStaleRateLimits } from '../_utils/ratelimit';
 import {
   GENERATION_UNAVAILABLE_CODE,
@@ -72,6 +73,15 @@ export default async function handler(
         }
       } catch (recoverErr) {
         console.warn('[process-queue] Stale job recovery failed:', recoverErr);
+      }
+
+      try {
+        const archived = await retryUnarchivedDriveJobs(2);
+        if (archived > 0) {
+          console.log(`[process-queue] Retried Drive archive for ${archived} job(s)`);
+        }
+      } catch (archiveErr) {
+        console.warn('[process-queue] Drive archive retry failed:', archiveErr);
       }
 
       try {
@@ -175,10 +185,23 @@ export default async function handler(
     const costCheck = await checkDailySpendingCap(estimatedCost);
 
     if (!costCheck.allowed) {
-      console.warn(`[process-queue] Skipping job ${job.id} - would exceed daily spending cap`);
+      // Claimed above for SKIP LOCKED — put it back or it sits in processing
+      // until the ~12 minute JOB_STUCK recovery fails it.
+      await query(
+        `
+          UPDATE jobs
+          SET status = 'pending',
+              started_at = NULL
+          WHERE id = $1
+            AND status = 'processing'
+            AND replicate_prediction_id IS NULL
+        `,
+        [job.id]
+      );
+      console.warn(`[process-queue] Requeued job ${job.id} - would exceed daily spending cap`);
       return res.status(200).json({
         ok: true,
-        message: 'Job skipped - daily spending cap would be exceeded',
+        message: 'Job requeued - daily spending cap would be exceeded',
         currentSpending: costCheck.currentSpending,
         cap: costCheck.cap,
         estimatedCost,

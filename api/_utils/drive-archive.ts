@@ -66,9 +66,14 @@ async function accessToken(): Promise<string> {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
   });
-  const data = (await res.json().catch(() => ({}))) as { access_token?: string };
+  const data = (await res.json().catch(() => ({}))) as {
+    access_token?: string;
+    error?: string;
+    error_description?: string;
+  };
   if (!res.ok || !data.access_token) {
-    throw new Error(`Drive token failed (${res.status})`);
+    const detail = [data.error, data.error_description].filter(Boolean).join(': ');
+    throw new Error(`Drive token failed (${res.status})${detail ? ` ${detail}` : ''}`);
   }
   return data.access_token;
 }
@@ -242,7 +247,8 @@ async function archiveJobOutputInner(jobId: string): Promise<void> {
   if (!/^https?:\/\//i.test(job.output_image_url)) return;
 
   // Claim before upload so cron + /api/job cannot race and write two Drive files.
-  const claim = `pending:${job.id}`;
+  // Embed claim start time so stale reclaim uses upload age, not job completed_at.
+  const claim = `pending:${Date.now()}:${job.id}`;
   const claimed = await query<{ id: string }>(
     `UPDATE jobs SET drive_file_id = $1
      WHERE id = $2 AND status = 'completed' AND drive_file_id IS NULL
@@ -285,5 +291,57 @@ export async function archiveJobOutput(jobId: string): Promise<void> {
       return;
     }
     console.error('[drive-archive] failed', jobId, err);
+  }
+}
+
+/**
+ * Copy recently finished jobs that never made it to Drive.
+ * Replicate delivery URLs expire after about an hour, so this only looks at
+ * the last 50 minutes. Also clears claims left behind when a worker died
+ * mid-upload.
+ */
+export async function retryUnarchivedDriveJobs(limit = 2): Promise<number> {
+  if (!driveConfigured()) return 0;
+
+  try {
+    // Only clear claims whose upload started >2 minutes ago. Using completed_at
+    // could release a live claim mid-upload and create a second Drive copy.
+    await query(
+      `UPDATE jobs
+       SET drive_file_id = NULL
+       WHERE drive_file_id LIKE 'pending:%'
+         AND (
+           CASE
+             WHEN drive_file_id ~ '^pending:[0-9]+:'
+               THEN to_timestamp((split_part(drive_file_id, ':', 2))::double precision / 1000.0)
+                    < NOW() - INTERVAL '2 minutes'
+             ELSE completed_at < NOW() - INTERVAL '2 minutes'
+           END
+         )`
+    );
+
+    const pending = await query<{ id: string }>(
+      `SELECT id FROM jobs
+       WHERE status = 'completed'
+         AND output_image_url IS NOT NULL
+         AND drive_file_id IS NULL
+         AND completed_at > NOW() - INTERVAL '50 minutes'
+       ORDER BY completed_at ASC
+       LIMIT $1`,
+      [limit]
+    );
+
+    for (const row of pending.rows) {
+      await archiveJobOutput(row.id);
+    }
+    return pending.rows.length;
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === '42703') {
+      console.error('[drive-archive] missing column. Run api/migrations-drive-archive.sql');
+      return 0;
+    }
+    console.error('[drive-archive] retry failed', err);
+    return 0;
   }
 }

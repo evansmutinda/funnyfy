@@ -1622,6 +1622,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             styleId: row.style_id || null,
             source: details.source || null,
             stage: details.stage || null,
+            reason: typeof details.reason === 'string' ? details.reason : null,
+            explanation:
+              typeof details.explanation === 'string' ? details.explanation.slice(0, 500) : null,
             imageUrl: httpsUrl(details.imageUrl) || httpsUrl(row.input_image_url) || httpsUrl(row.output_image_url),
             violations,
           };
