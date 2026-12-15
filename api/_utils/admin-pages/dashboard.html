@@ -787,6 +787,7 @@
       <div class="nav-item" data-page="finance"><span class="nav-dot"></span> Finance</div>
       <div class="nav-item" data-page="growth"><span class="nav-dot"></span> Growth</div>
       <div class="nav-item" data-page="users"><span class="nav-dot"></span> Users</div>
+      <div class="nav-item" data-page="review-access"><span class="nav-dot"></span> Review access</div>
       <div class="nav-item" data-page="cancellations"><span class="nav-dot"></span> Cancellations</div>
       <div class="nav-section">Operations</div>
       <div class="nav-item" data-page="jobs"><span class="nav-dot"></span> Jobs</div>
@@ -1201,6 +1202,42 @@
             <tbody id="users-table"><tr><td colspan="7" class="empty"><span class="spinner"></span></td></tr></tbody>
           </table>
           <div class="pagination" id="users-pagination"></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-review-access">
+        <div class="controls">
+          <button class="btn btn-ghost" type="button" data-refresh="review-access">Refresh</button>
+          <span class="users-count" id="review-access-count"></span>
+        </div>
+        <div class="stats-row" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+          <div class="stat"><div class="stat-label">Unlocked accounts</div><div class="stat-value" id="review-access-total">—</div></div>
+          <div class="stat"><div class="stat-label">Code status</div><div class="stat-value" id="review-access-enabled">—</div></div>
+          <div class="stat"><div class="stat-label">Quota / unlock</div><div class="stat-value" id="review-access-quota">—</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Accounts unlocked with review code</h3>
+            <button class="btn btn-ghost btn-sm" type="button" data-refresh="review-access">Refresh</button>
+          </div>
+          <div class="card-note" style="margin-bottom:12px">
+            These users redeemed the Menu unlock code. Configure the code under System → Reviewer unlock.
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Granted</th>
+                <th>User</th>
+                <th>Usage</th>
+                <th>Today</th>
+                <th>Plan</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="review-access-table">
+              <tr><td colspan="6" class="empty"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 

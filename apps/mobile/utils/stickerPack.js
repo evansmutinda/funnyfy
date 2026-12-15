@@ -36,7 +36,11 @@ export function stickerSheetAspectRatio(count) {
 
 export function stickerPackQuotaMessage(subscriptionInfo, selectedCount = 1) {
   if (subscriptionInfo && !canUseGenerationQuota(subscriptionInfo)) {
-    if (!subscriptionInfo.subscription && !subscriptionInfo.closedTesting) {
+    if (
+      !subscriptionInfo.subscription &&
+      !subscriptionInfo.closedTesting &&
+      !subscriptionInfo.reviewerUnlock
+    ) {
       return 'A subscription is required to create a sticker pack.';
     }
     const usage = subscriptionInfo.usage;

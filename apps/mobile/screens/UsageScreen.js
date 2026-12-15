@@ -31,10 +31,11 @@ export default function UsageScreen({
 
   const subscription = subscriptionInfo?.subscription;
   const closedTesting = !!subscriptionInfo?.closedTesting;
+  const reviewerUnlock = !!subscriptionInfo?.reviewerUnlock;
   const quotaInfo = getUsageQuotaInfo(subscriptionInfo);
   const usage = subscriptionInfo?.usage;
   const dailyLeft =
-    closedTesting && usage?.dailyLimit != null
+    (closedTesting || reviewerUnlock) && usage?.dailyLimit != null
       ? Math.max(0, usage.dailyLimit - (usage.dailyCurrent ?? 0))
       : null;
 
@@ -58,6 +59,9 @@ export default function UsageScreen({
     }
     if (closedTesting) {
       return { label: 'CLOSED TEST', pill: styles.pwdStatusPillTrial, text: styles.pwdStatusPillTextTrial };
+    }
+    if (reviewerUnlock) {
+      return { label: 'REVIEW ACCESS', pill: styles.pwdStatusPillTrial, text: styles.pwdStatusPillTextTrial };
     }
     return { label: 'NO PLAN', pill: styles.pwdStatusPillTrial, text: styles.pwdStatusPillTextTrial };
   })();
@@ -110,7 +114,9 @@ export default function UsageScreen({
                     ? `${planName} plan`
                     : closedTesting
                       ? 'Closed testing'
-                      : 'No active plan'}
+                      : reviewerUnlock
+                        ? 'Review access'
+                        : 'No active plan'}
                 </Text>
                 <Text
                   style={[
@@ -118,7 +124,7 @@ export default function UsageScreen({
                     quotaInfo.isLow && styles.pwdUsageLineLow,
                   ]}
                 >
-                  {subscription || closedTesting
+                  {subscription || closedTesting || reviewerUnlock
                     ? dailyLeft != null
                       ? `${quotaInfo.remaining} of ${quotaInfo.limit} left · ${dailyLeft}/${usage.dailyLimit} today`
                       : `${quotaInfo.remaining} of ${quotaInfo.limit} images left`

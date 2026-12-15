@@ -671,6 +671,7 @@ export default function ResultScreen({
               <PressScale
                 style={[
                   styles.resultAltAction,
+                  !hasReported && styles.resultAltActionReport,
                   hasReported && styles.resultAltActionSaved,
                   (reporting || hasReported) && styles.buttonDisabled,
                 ]}
@@ -680,17 +681,18 @@ export default function ResultScreen({
                 accessibilityRole="button"
               >
                 {reporting ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color="#FCA5A5" />
                 ) : (
                   <Feather
                     name={hasReported ? 'check' : 'flag'}
                     size={16}
-                    color={hasReported ? '#10B981' : '#FFFFFF'}
+                    color={hasReported ? '#10B981' : '#EF4444'}
                   />
                 )}
                 <Text
                   style={[
                     styles.resultAltActionText,
+                    !hasReported && styles.resultAltActionReportText,
                     hasReported && styles.resultAltActionSavedText,
                   ]}
                   numberOfLines={1}

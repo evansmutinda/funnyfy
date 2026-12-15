@@ -18,6 +18,7 @@
     system: 'System',
     finance: 'Finance',
     growth: 'Growth',
+    'review-access': 'Review access',
     cancellations: 'Cancellations',
     users: 'Users',
     jobs: 'Jobs',
@@ -32,6 +33,7 @@
     system: loadSystem,
     finance: loadFinance,
     growth: loadGrowth,
+    'review-access': loadReviewAccess,
     cancellations: loadCancellations,
     users: function () {
       loadUsers();
@@ -1674,6 +1676,102 @@
     );
   }
 
+  async function loadReviewAccess() {
+    const tbody = document.getElementById('review-access-table');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" class="empty"><span class="spinner"></span></td></tr>';
+    try {
+      const d = await apiFetch('/api/admin?resource=review-access');
+      const total = d.total || 0;
+      const config = d.config || {};
+      setText('review-access-total', String(total));
+      setText('review-access-enabled', config.enabled === false ? 'Off' : 'On');
+      setText(
+        'review-access-quota',
+        (config.totalQuota != null ? config.totalQuota : '—') +
+          ' · ' +
+          (config.dailyQuota != null ? config.dailyQuota : '—') +
+          '/day',
+      );
+      const countLabel = document.getElementById('review-access-count');
+      if (countLabel) {
+        countLabel.textContent = total + (total === 1 ? ' account' : ' accounts');
+      }
+
+      if (!d.ok || !(d.rows || []).length) {
+        tbody.innerHTML =
+          '<tr><td colspan="6" class="empty">No accounts have redeemed the review code yet</td></tr>';
+        setRefreshed();
+        return;
+      }
+
+      tbody.innerHTML = d.rows
+        .map(function (row) {
+          const subscribed = row.subscriptionStatus === 'active';
+          const plan = subscribed
+            ? esc(row.subscriptionTier || 'active')
+            : row.bannedAt
+              ? '<span class="badge badge-red">banned</span>'
+              : '<span class="badge badge-indigo">review</span>';
+          const usage =
+            String(row.usageCurrent ?? 0) + ' / ' + String(row.usageLimit ?? '—');
+          const daily =
+            String(row.dailyCurrent ?? 0) + ' / ' + String(row.dailyLimit ?? '—');
+          return (
+            '<tr>' +
+            '<td style="white-space:nowrap">' +
+            esc(fmtDate(row.grantedAt)) +
+            '</td>' +
+            '<td>' +
+            idLine(row.userId) +
+            (row.countryCode
+              ? ' <span class="badge badge-gray">' + esc(row.countryCode) + '</span>'
+              : '') +
+            '</td>' +
+            '<td>' +
+            esc(usage) +
+            '</td>' +
+            '<td>' +
+            esc(daily) +
+            '</td>' +
+            '<td>' +
+            plan +
+            '</td>' +
+            '<td class="cell-actions"><div class="cell-actions-inner">' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-user="' +
+            esc(row.userId) +
+            '">User</button>' +
+            '<button class="btn btn-danger btn-sm" type="button" data-action="revoke-review" data-user="' +
+            esc(row.userId) +
+            '">Revoke</button>' +
+            '</div></td>' +
+            '</tr>'
+          );
+        })
+        .join('');
+      setRefreshed();
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">Failed to load</td></tr>';
+      console.error(e);
+    }
+  }
+
+  async function adminRevokeReviewAccess(userId) {
+    if (!userId) return;
+    if (!confirm('Revoke review access for this account? They will need the code again.')) return;
+    const reason = askReason('Revoke review access');
+    if (reason == null) return;
+    const d = await apiFetch('/api/admin?resource=review-access', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'revoke', userId: userId, reason: reason }),
+    });
+    if (d.ok) {
+      loadReviewAccess();
+    } else {
+      alert(d.message || d.error || 'Failed to revoke');
+    }
+  }
+
   async function loadCancellations() {
     const tbody = document.getElementById('cancel-table');
     if (!tbody) return;
@@ -2663,6 +2761,7 @@
       if (act === 'quota') adminAdjustQuota(uid);
       if (act === 'tier') adminChangeTier(uid);
       if (act === 'revoke') adminRevoke(uid);
+      if (act === 'revoke-review') adminRevokeReviewAccess(uid);
       if (act === 'note') adminSaveNote(uid);
       return;
     }

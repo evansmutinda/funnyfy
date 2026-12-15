@@ -10,6 +10,8 @@
 //   GET  /api/admin?resource=security-logs
 //   GET  /api/admin?resource=users
 //   POST /api/admin?resource=users&action=ban|unban|quota|tier|revoke
+//   GET  /api/admin?resource=review-access    (accounts unlocked via review code)
+//   POST /api/admin?resource=review-access&action=revoke
 //   GET  /api/admin?resource=finance
 //   GET  /api/admin?resource=growth
 //   GET  /api/admin?resource=moderation
@@ -37,6 +39,8 @@ import { MODEL_COST_USD, getModelCost } from './_utils/cost-protection';
 import { getClosedTestQuotaConfig, getClosedTestUsage } from './_utils/closed-test-quota';
 import {
   getReviewerUnlockConfig,
+  listReviewerUnlockAccounts,
+  revokeReviewerUnlock,
   setReviewerUnlockConfig,
 } from './_utils/reviewer-unlock';
 import {
@@ -478,6 +482,45 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (resource === 'cancellations') {
       const feedback = await listCancellationFeedback(100);
       return res.status(200).json({ ok: true, rows: feedback.rows, counts: feedback.counts });
+    }
+
+    if (resource === 'review-access') {
+      if (req.method === 'POST') {
+        let body: { action?: unknown; userId?: unknown; reason?: unknown } = {};
+        try {
+          body =
+            typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+        } catch {
+          return safeErrorResponse(res, 400, 'INVALID_JSON', 'Invalid JSON');
+        }
+        const action = String(body.action || '');
+        if (action === 'revoke') {
+          const userId = String(body.userId || '');
+          if (!userId) return safeErrorResponse(res, 400, 'MISSING_USER_ID');
+          const reason = normalizeAdminReason(body.reason);
+          const removed = await revokeReviewerUnlock(userId);
+          if (!removed) {
+            return safeErrorResponse(res, 404, 'NOT_FOUND', 'No review unlock for that user.');
+          }
+          await logAdminAction(req, adminId, 'admin_review_access_revoke', true, { reason }, userId);
+          return res.status(200).json({ ok: true, message: 'Review access revoked' });
+        }
+        return safeErrorResponse(res, 400, 'UNKNOWN_ACTION', `Unknown action: ${action}`);
+      }
+
+      await ensureUserCountryColumn();
+      const limit = Math.min(Number(req.query.limit) || 200, 500);
+      const listed = await listReviewerUnlockAccounts(limit);
+      return res.status(200).json({
+        ok: true,
+        total: listed.total,
+        config: {
+          enabled: listed.config.enabled,
+          totalQuota: listed.config.totalQuota,
+          dailyQuota: listed.config.dailyQuota,
+        },
+        rows: listed.rows,
+      });
     }
 
     // Per-country user counts for the Users page world map.

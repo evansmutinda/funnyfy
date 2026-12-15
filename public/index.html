@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FunnyFy — AI photo styles for Android</title>
+  <meta
+    name="description"
+    content="FunnyFy turns your photos into stylized AI images — caricatures, cartoons, and art styles — on Android. Operated by EMK Studios."
+  />
+  <meta name="application-name" content="FunnyFy" />
+  <meta property="og:title" content="FunnyFy" />
+  <meta
+    property="og:description"
+    content="Turn your photos into stylized AI images on Android."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://funnyfyapp.vercel.app/" />
+  <link rel="canonical" href="https://funnyfyapp.vercel.app/" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: rgba(148, 163, 184, 0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.18), transparent 55%),
+        linear-gradient(180deg, #0b1220 0%, var(--bg) 45%, #0b1220 100%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 3.5rem 1.25rem 4rem;
+    }
+    .brand {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: clamp(2.75rem, 9vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin: 0 0 0.75rem;
+      color: #f8fafc;
+    }
+    .tag {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 1.5rem;
+    }
+    .lede {
+      font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+      margin: 0 0 1rem;
+      color: #f1f5f9;
+    }
+    .body {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .panel {
+      margin: 2rem 0;
+      padding: 1.25rem 1.35rem;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(17, 24, 39, 0.72);
+    }
+    .panel h2 {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin: 0 0 0.75rem;
+    }
+    .panel p { margin: 0 0 0.75rem; color: var(--muted); }
+    .panel p:last-child { margin-bottom: 0; }
+    ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+    }
+    li { margin-bottom: 0.4rem; }
+    nav {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    a { color: var(--accent); }
+    .foot {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="tag">EMK Studios · Android</p>
+    <h1 class="brand">FunnyFy</h1>
+    <p class="lede">
+      FunnyFy turns your photos into stylized AI images — caricatures, cartoons, and art styles — on Android.
+    </p>
+    <p class="body">
+      Pick a photo, choose a style, and FunnyFy generates a new image for you.
+      Subscriptions are sold through Google Play. This site is the public home for the FunnyFy app
+      and its privacy information. No account is required to read these pages.
+    </p>
+
+    <section class="panel" aria-labelledby="purpose-heading">
+      <h2 id="purpose-heading">What FunnyFy is for</h2>
+      <ul>
+        <li>Transform personal photos into fun, stylized AI art on your phone.</li>
+        <li>Browse style categories and generate results you can save and share.</li>
+        <li>Report inappropriate AI output from inside the app so we can review it.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="oauth-heading">
+      <h2 id="oauth-heading">Google Drive access (internal)</h2>
+      <p>
+        FunnyFy uses a Google Drive connection on EMK Studios servers to keep private copies of
+        generated images for quality review and safety investigation. That access is limited to our
+        own Drive account and is not used to browse users’ personal Google Drive files.
+      </p>
+    </section>
+
+    <nav>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms and Conditions</a>
+      <a href="mailto:funnyfyapp@gmail.com">funnyfyapp@gmail.com</a>
+    </nav>
+
+    <p class="foot">
+      App name: <strong style="color:#e5e7eb">FunnyFy</strong> · Operator: EMK Studios
+    </p>
+  </main>
+</body>
+</html>

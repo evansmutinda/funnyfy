@@ -12,6 +12,7 @@ import UploadFlowHeader, { getUploadQuotaInfo } from '../components/UploadFlowHe
 import useImagePicker from '../hooks/useImagePicker';
 import useStableSafeAreaInsets from '../hooks/useStableSafeAreaInsets';
 import { NO_INTERNET_MESSAGE, NO_INTERNET_TITLE } from '../utils/network';
+import { requiresSubscriptionPaywall } from '../utils/usageQuota';
 import styles from '../styles';
 
 /**
@@ -38,8 +39,8 @@ export default function PhotoReviewScreen({
   const getQuotaInfo = () => getUploadQuotaInfo(subscriptionInfo);
 
   const quotaInfo = getQuotaInfo();
-  const hasPlan = Boolean(subscriptionInfo?.subscription);
-  const needsSubscription = Boolean(subscriptionInfo) && !hasPlan;
+  // Match API gate: subscription, closed-test, or redeemed reviewer unlock.
+  const needsSubscription = requiresSubscriptionPaywall(subscriptionInfo);
   const quotaOk = canGenerateMore !== false;
   // Blocked users keep a tappable button so the press can open the paywall.
   const canGenerate = !!imageUri && !picking && !isGenerating && isOnline;

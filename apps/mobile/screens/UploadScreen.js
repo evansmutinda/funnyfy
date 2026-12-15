@@ -16,6 +16,7 @@ import useStableSafeAreaInsets from '../hooks/useStableSafeAreaInsets';
 import { getComparisonPair } from '../data/comparisonPairs';
 import { getStylePhotoTips } from '../data/stylePhotoTips';
 import { isPhotoTipsDismissed, setPhotoTipsDismissed } from '../utils/photoTipsPrefs';
+import { requiresSubscriptionPaywall } from '../utils/usageQuota';
 import styles from '../styles';
 
 /**
@@ -58,8 +59,8 @@ export default function UploadScreen({
   const getQuotaInfo = () => getUploadQuotaInfo(subscriptionInfo);
 
   const quotaInfo = getQuotaInfo();
-  const hasPlan = Boolean(subscriptionInfo?.subscription);
-  const needsSubscription = Boolean(subscriptionInfo) && !hasPlan;
+  // Match API gate: subscription, closed-test, or redeemed reviewer unlock.
+  const needsSubscription = requiresSubscriptionPaywall(subscriptionInfo);
   const comparisonPair = getComparisonPair(style);
 
   const handlePick = async (useCamera) => {

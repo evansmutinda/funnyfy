@@ -281,3 +281,99 @@ export async function getReviewerUnlockUsage(userId: string): Promise<ReviewerUn
     month,
   };
 }
+
+export type ReviewerUnlockAccount = {
+  userId: string;
+  grantedAt: string;
+  grantedBy: string;
+  subscriptionStatus: string | null;
+  subscriptionTier: string | null;
+  bannedAt: string | null;
+  countryCode: string | null;
+  usageCurrent: number;
+  usageLimit: number;
+  dailyCurrent: number;
+  dailyLimit: number;
+  month: string;
+};
+
+/** Accounts that redeemed the Play/App Store reviewer unlock code. */
+export async function listReviewerUnlockAccounts(
+  limit = 200,
+): Promise<{ total: number; rows: ReviewerUnlockAccount[]; config: ReviewerUnlockConfig }> {
+  await ensureUnlocksTable();
+  const config = await getReviewerUnlockConfig();
+  const month = getCurrentMonthDate();
+  const today = getCurrentDayUtc();
+  const capped = Math.min(Math.max(1, Math.floor(limit) || 200), 500);
+
+  const [totalResult, rowsResult] = await Promise.all([
+    query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM reviewer_unlocks`),
+    query<{
+      user_id: string;
+      granted_at: string;
+      granted_by: string;
+      subscription_status: string | null;
+      subscription_tier: string | null;
+      banned_at: string | null;
+      country_code: string | null;
+      usage_current: number | null;
+      daily_current: number | null;
+    }>(
+      `
+        SELECT
+          r.user_id,
+          r.granted_at,
+          r.granted_by,
+          u.subscription_status,
+          u.subscription_tier,
+          u.banned_at,
+          u.country_code,
+          COALESCE(ut.count, 0)::int AS usage_current,
+          COALESCE(dj.cnt, 0)::int AS daily_current
+        FROM reviewer_unlocks r
+        LEFT JOIN users u ON u.id = r.user_id
+        LEFT JOIN usage_tracking ut
+          ON ut.user_id = r.user_id AND ut.month = $1
+        LEFT JOIN LATERAL (
+          SELECT COUNT(*)::int AS cnt
+          FROM jobs j
+          WHERE j.user_id = r.user_id
+            AND DATE(j.created_at) = $2::date
+        ) dj ON TRUE
+        ORDER BY r.granted_at DESC
+        LIMIT $3
+      `,
+      [month, today, capped],
+    ),
+  ]);
+
+  return {
+    total: totalResult.rows[0]?.count ?? 0,
+    config,
+    rows: rowsResult.rows.map((row) => ({
+      userId: row.user_id,
+      grantedAt: row.granted_at,
+      grantedBy: row.granted_by || 'code',
+      subscriptionStatus: row.subscription_status,
+      subscriptionTier: row.subscription_tier,
+      bannedAt: row.banned_at,
+      countryCode: row.country_code,
+      usageCurrent: row.usage_current ?? 0,
+      usageLimit: config.totalQuota,
+      dailyCurrent: row.daily_current ?? 0,
+      dailyLimit: config.dailyQuota,
+      month,
+    })),
+  };
+}
+
+export async function revokeReviewerUnlock(userId: string): Promise<boolean> {
+  if (!userId) return false;
+  await ensureUnlocksTable();
+  const result = await query<{ user_id: string }>(
+    `DELETE FROM reviewer_unlocks WHERE user_id = $1 RETURNING user_id`,
+    [userId],
+  );
+  return result.rows.length > 0;
+}

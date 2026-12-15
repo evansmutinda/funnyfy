@@ -32,11 +32,17 @@ import { getUsageQuotaInfo } from '../utils/usageQuota';
 import styles from '../styles';
 
 function getUsagePillLabel(subscriptionInfo, quotaInfo) {
-  if (!subscriptionInfo?.subscription) {
-    return 'No plan';
+  if (subscriptionInfo?.subscription) {
+    const tier = subscriptionInfo.subscription.tier;
+    return `${tier.charAt(0).toUpperCase()}${tier.slice(1)} · ${quotaInfo.current}/${quotaInfo.limit}`;
   }
-  const tier = subscriptionInfo.subscription.tier;
-  return `${tier.charAt(0).toUpperCase()}${tier.slice(1)} · ${quotaInfo.current}/${quotaInfo.limit}`;
+  if (subscriptionInfo?.closedTesting) {
+    return `Test · ${quotaInfo.current}/${quotaInfo.limit}`;
+  }
+  if (subscriptionInfo?.reviewerUnlock) {
+    return `Review · ${quotaInfo.current}/${quotaInfo.limit}`;
+  }
+  return 'No plan';
 }
 
 export default function StickerPackScreen({

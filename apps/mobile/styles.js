@@ -2147,7 +2147,12 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 185, 129, 0.38)',
   },
 
-    resultAltActionText: {
+  resultAltActionReport: {
+    backgroundColor: 'rgba(239, 68, 68, 0.16)',
+    borderColor: 'rgba(239, 68, 68, 0.55)',
+  },
+
+  resultAltActionText: {
     fontFamily: FONT_PLUS_JAKARTA,
     fontSize: 10,
     fontWeight: '600',
@@ -2155,11 +2160,15 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
 
-    resultAltActionPrimaryText: {
+  resultAltActionPrimaryText: {
     color: INK,
   },
 
-    resultAltActionSavedText: {
+  resultAltActionReportText: {
+    color: '#FCA5A5',
+  },
+
+  resultAltActionSavedText: {
     color: '#10B981',
   },
 
