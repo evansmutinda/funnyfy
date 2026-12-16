@@ -38,6 +38,7 @@ import { getModelDisplayLabel } from './_utils/job-cost';
 import { MODEL_COST_USD, getModelCost } from './_utils/cost-protection';
 import { getClosedTestQuotaConfig, getClosedTestUsage } from './_utils/closed-test-quota';
 import {
+  ensureUnlocksTable,
   getReviewerUnlockConfig,
   listReviewerUnlockAccounts,
   revokeReviewerUnlock,
@@ -749,10 +750,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (req.query.id) {
         const userId = req.query.id as string;
         const cm = currentMonthDate();
+        await ensureUnlocksTable();
         const userResult = await query<any>(
           `SELECT u.id, u.email, u.revenuecat_user_id, u.subscription_tier, u.subscription_status,
                   u.trial_generations_used, u.banned_at, u.created_at, u.updated_at,
                   COALESCE(ut.count, 0) AS usage_this_month,
+                  (ru.user_id IS NOT NULL) AS reviewer_unlocked,
                   COALESCE(u.country_code, (
                     SELECT h.metadata->>'countryCode'
                     FROM subscription_history h
@@ -761,7 +764,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                     ORDER BY h.created_at DESC
                     LIMIT 1
                   )) AS country_code
-           FROM users u LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $2
+           FROM users u
+           LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $2
+           LEFT JOIN reviewer_unlocks ru ON ru.user_id = u.id
            WHERE u.id = $1`,
           [userId, cm]
         );
@@ -775,9 +780,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           listCancellationFeedbackForUser(userId).catch(() => []),
         ]);
         const closedConfig = getClosedTestQuotaConfig();
+        const userRow = {
+          ...userResult.rows[0],
+          reviewer_unlocked: Boolean(userResult.rows[0].reviewer_unlocked),
+        };
         return res.status(200).json({
           ok: true,
-          user: userResult.rows[0],
+          user: userRow,
           subscription: subResult.rows[0] || null,
           recentJobs: jobsResult.rows,
           infringements: infResult.rows[0]?.count ?? 0,
@@ -817,10 +826,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             .join(' AND ')}`
         : '';
 
+      await ensureUnlocksTable();
       const [usersResult, countResult] = await Promise.all([
         query<any>(
           `SELECT u.id, u.email, u.revenuecat_user_id, u.subscription_tier, u.subscription_status,
                   u.trial_generations_used, u.banned_at, u.created_at, COALESCE(ut.count, 0) AS usage_this_month,
+                  (ru.user_id IS NOT NULL) AS reviewer_unlocked,
                   COALESCE(u.country_code, (
                     SELECT h.metadata->>'countryCode'
                     FROM subscription_history h
@@ -829,7 +840,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                     ORDER BY h.created_at DESC
                     LIMIT 1
                   )) AS country_code
-           FROM users u LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $1
+           FROM users u
+           LEFT JOIN usage_tracking ut ON ut.user_id = u.id AND ut.month = $1
+           LEFT JOIN reviewer_unlocks ru ON ru.user_id = u.id
            ${where} ORDER BY u.created_at DESC LIMIT $${p} OFFSET $${p + 1}`,
           params
         ),
@@ -838,7 +851,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       return res.status(200).json({
         ok: true,
-        users: usersResult.rows,
+        users: usersResult.rows.map((row: any) => ({
+          ...row,
+          reviewer_unlocked: Boolean(row.reviewer_unlocked),
+        })),
         total: countResult.rows[0]?.count ?? 0,
         page, limit,
         pages: Math.ceil((countResult.rows[0]?.count ?? 0) / limit),

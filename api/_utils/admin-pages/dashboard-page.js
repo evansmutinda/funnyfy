@@ -787,14 +787,14 @@
               : '') +
             '<td>' + countryCell(u.country_code) + '</td>' +
             '<td><span class="badge ' +
-            tierBadge(u.subscription_tier) +
+            planBadgeClass(u) +
             '">' +
-            tierLabel(u.subscription_tier) +
+            planLabel(u) +
             '</span></td>' +
             '<td><span class="badge ' +
-            statusBadge(u.subscription_status) +
+            userStatusBadgeClass(u) +
             '">' +
-            statusLabel(u.subscription_status) +
+            userStatusLabel(u) +
             '</span></td>' +
             '<td>' +
             u.usage_this_month +
@@ -1298,16 +1298,17 @@
         fieldRow('RevenueCat ID', u.revenuecat_user_id ? fullIdLine(u.revenuecat_user_id) : '—') +
         fieldRow(
           'Tier',
-          '<span class="badge ' + tierBadge(u.subscription_tier) + '">' + tierLabel(u.subscription_tier) + '</span>'
+          '<span class="badge ' + planBadgeClass(u) + '">' + planLabel(u) + '</span>'
         ) +
         fieldRow(
           'Status',
           '<span class="badge ' +
-            statusBadge(u.subscription_status) +
+            userStatusBadgeClass(u) +
             '">' +
-            statusLabel(u.subscription_status) +
+            userStatusLabel(u) +
             '</span>'
         ) +
+        fieldRow('Reviewer unlock', u.reviewer_unlocked ? 'Yes' : 'No') +
         fieldRow('Usage This Month', String(u.usage_this_month)) +
         fieldRow(
           'Closed test',
@@ -2581,6 +2582,40 @@
   function statusLabel(s) {
     if (!s || s === 'trial' || s === 'unsubscribed') return 'Unsubscribed';
     return cap(s);
+  }
+
+  function isPaidActiveUser(u) {
+    const tier = u && u.subscription_tier;
+    const status = u && u.subscription_status;
+    return (
+      status === 'active' && (tier === 'starter' || tier === 'popular' || tier === 'pro')
+    );
+  }
+
+  function showsAsReviewer(u) {
+    return !!(u && u.reviewer_unlocked) && !isPaidActiveUser(u);
+  }
+
+  /** Plan column: Reviewer when unlocked and not on a paid plan. */
+  function planLabel(u) {
+    if (showsAsReviewer(u)) return 'Reviewer';
+    return tierLabel(u && u.subscription_tier);
+  }
+
+  function planBadgeClass(u) {
+    if (showsAsReviewer(u)) return 'badge-indigo';
+    return tierBadge(u && u.subscription_tier);
+  }
+
+  /** Status column: Reviewer when unlocked and not on a paid plan. */
+  function userStatusLabel(u) {
+    if (showsAsReviewer(u)) return 'Reviewer';
+    return statusLabel(u && u.subscription_status);
+  }
+
+  function userStatusBadgeClass(u) {
+    if (showsAsReviewer(u)) return 'badge-indigo';
+    return statusBadge(u && u.subscription_status);
   }
 
   function fmtDate(d) {

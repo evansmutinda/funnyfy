@@ -40,7 +40,8 @@ async function ensureAppSettingsTable(): Promise<void> {
   `);
 }
 
-async function ensureUnlocksTable(): Promise<void> {
+/** Ensures reviewer_unlocks exists (safe to call before admin JOINs). */
+export async function ensureUnlocksTable(): Promise<void> {
   await query(`
     CREATE TABLE IF NOT EXISTS reviewer_unlocks (
       user_id UUID PRIMARY KEY,
