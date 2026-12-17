@@ -15,8 +15,8 @@ export const APP_STORE_LISTING_URL =
   `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_ID}`;
 
 /** Live legal pages. Edit the website copy (public/privacy.html, public/terms.html) to change them; no app build needed. */
-export const PRIVACY_POLICY_URL = 'https://funnyfyapp.vercel.app/privacy';
-export const TERMS_URL = 'https://funnyfyapp.vercel.app/terms';
+export const PRIVACY_POLICY_URL = 'https://funnyfy.app/privacy';
+export const TERMS_URL = 'https://funnyfy.app/terms';
 
 export const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 export const BOTTOM_INSET_MIN = Platform.OS === 'android' ? 48 : 34;
