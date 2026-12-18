@@ -38,6 +38,30 @@ export interface ModerationViolation {
 export interface ModerationResult {
   allowed: boolean;
   violations: ModerationViolation[];
+  /** High-confidence / clear-category block — firmer user copy. */
+  conclusive?: boolean;
+}
+
+/** Soft / borderline signals — firm copy only when score is high. */
+const SOFT_FIELDS = new Set(['very_suggestive', 'erotica']);
+
+const CONCLUSIVE_SCORE = 0.7;
+const CONCLUSIVE_EROTICA_SCORE = 0.5;
+
+/** True when a block is clear enough for firmer “not allowed” messaging. */
+export function isConclusiveModeration(
+  violations: ModerationViolation[] | null | undefined,
+): boolean {
+  if (!violations?.length) return false;
+  const maxScore = Math.max(...violations.map((v) => Number(v.score) || 0));
+  if (maxScore >= CONCLUSIVE_SCORE) return true;
+
+  return violations.some((v) => {
+    const score = Number(v.score) || 0;
+    if (v.field === 'erotica') return score >= CONCLUSIVE_EROTICA_SCORE;
+    if (SOFT_FIELDS.has(v.field)) return false;
+    return true;
+  });
 }
 
 function threshold(name: string, fallback = DEFAULT_THRESHOLD): number {
@@ -211,7 +235,12 @@ export function evaluateModerationResponse(data: unknown): ModerationResult {
     addViolation(violations, 'self-harm', 'prob', selfHarm.prob);
   }
 
-  return { allowed: violations.length === 0, violations };
+  const allowed = violations.length === 0;
+  return {
+    allowed,
+    violations,
+    conclusive: allowed ? false : isConclusiveModeration(violations),
+  };
 }
 
 /**

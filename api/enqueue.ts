@@ -237,10 +237,24 @@ export default async function handler(
   // Input moderation before job creation (keeps Replicate off the hot path in process-job).
   const moderation = await moderateEnqueueImage(imageUrl, userId);
   if (moderation && !moderation.allowed) {
+    let infringementCount: number | null = null;
+    try {
+      const infResult = await query<{ count: number }>(
+        `SELECT COUNT(*)::int AS count FROM infringements WHERE user_id = $1`,
+        [userId],
+      );
+      infringementCount = infResult.rows[0]?.count ?? 0;
+    } catch (infErr) {
+      console.warn('[enqueue] infringement count failed:', infErr);
+    }
     return res.status(400).json({
       ok: false,
       error: CONTENT_NOT_ALLOWED_CODE,
       message: humanizeJobError(CONTENT_NOT_ALLOWED_CODE),
+      contentPolicyBlocked: true,
+      contentPolicyConclusive: Boolean(moderation.conclusive),
+      contentPolicySource: 'sightengine',
+      infringementCount,
     });
   }
 

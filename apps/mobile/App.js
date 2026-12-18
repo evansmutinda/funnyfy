@@ -232,6 +232,7 @@ function AppContent() {
     (err, { styleId } = {}) => {
       const infringementCount =
         err?.infringementCount != null ? err.infringementCount : 0;
+      const conclusive = Boolean(err?.conclusive);
 
       recordContentViolation({
         jobId: err?.jobId || null,
@@ -242,7 +243,7 @@ function AppContent() {
       });
 
       showDialog({
-        ...buildContentPolicyDialog(infringementCount),
+        ...buildContentPolicyDialog(infringementCount, { conclusive }),
         onConfirm: () => {
           closeDialog();
           setPickedImage(null);
@@ -987,6 +988,20 @@ function AppContent() {
               enqueueJson?.error ||
               enqueueJson?.detail ||
               `Request failed with status ${enqueueRes.status}`;
+            if (
+              enqueueJson?.contentPolicyBlocked ||
+              errCode === 'CONTENT_NOT_ALLOWED' ||
+              isContentPolicyError(String(msg))
+            ) {
+              throw new ContentPolicyBlockedError({
+                userMessage: String(msg),
+                errorMessage: String(msg),
+                styleId,
+                source: enqueueJson?.contentPolicySource || 'sightengine',
+                infringementCount: enqueueJson?.infringementCount ?? null,
+                conclusive: Boolean(enqueueJson?.contentPolicyConclusive),
+              });
+            }
             throw new Error(String(msg));
           }
 

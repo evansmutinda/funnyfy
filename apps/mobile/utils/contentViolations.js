@@ -8,7 +8,15 @@ const VIOLATION_LOG_KEY = '@funnyfy/content_violations';
 const MAX_LOG_ENTRIES = 20;
 
 export class ContentPolicyBlockedError extends Error {
-  constructor({ userMessage, infringementCount, errorMessage, jobId, styleId, source } = {}) {
+  constructor({
+    userMessage,
+    infringementCount,
+    errorMessage,
+    jobId,
+    styleId,
+    source,
+    conclusive = false,
+  } = {}) {
     super(userMessage || NSFW_INLINE_MESSAGE);
     this.name = 'ContentPolicyBlockedError';
     this.infringementCount = infringementCount ?? null;
@@ -16,6 +24,7 @@ export class ContentPolicyBlockedError extends Error {
     this.jobId = jobId || null;
     this.styleId = styleId || null;
     this.source = source || null;
+    this.conclusive = Boolean(conclusive);
   }
 }
 

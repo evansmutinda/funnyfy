@@ -666,7 +666,7 @@ export const DEFAULT_ENABLED_STYLES = [
   { id: "wc-marker", label: "Watercolor Marker", categoryId: "paintings", description: "Watercolor marker portrait with loose washes and crisp ink-marker edges" },
   { id: "pixar-like", label: "Pixar-like", categoryId: "3d-characters", description: "Pixar-like cartoon style" },
   { id: "funko-pop", label: "Funko Pop", categoryId: "3d-characters", description: "Premium vinyl Funko Pop–style collectible figure with oversized head and commercial product photography" },
-  { id: "aardman", label: "Aardman", categoryId: "3d-characters", description: "Grotesque humorous Aardman-style claymation 3D scene preserving original composition" },
+  { id: "aardman", label: "Aardman", categoryId: "3d-characters", description: "Composition-preserving photorealistic Aardman-style claymation with exaggerated plasticine caricature" },
   { id: "modern-animation", label: "Modern Animation", categoryId: "3d-characters", description: "Warm high-end modern animated feature-film character with soft stylization and cinematic lighting" },
   { id: "carved-stone", label: "Carved Stone", categoryId: "sculptures", description: "Museum-quality carved white marble portrait sculpture with authentic stone texture and classical craftsmanship" },
   { id: "marble", label: "Marble", categoryId: "sculptures", description: "Museum-quality white marble statue portrait with authentic veining and classical Renaissance craftsmanship" },

@@ -18,8 +18,22 @@ export function isNsfwContentError(message) {
   );
 }
 
-/** Friendlier dialog copy; only mentions account limits after repeat flags. */
-export function buildContentPolicyDialog(infringementCount = 0) {
+/**
+ * Content-policy dialog copy.
+ * conclusive = clear Sightengine block → firmer “not allowed” message.
+ * Otherwise keep soft “rejected by the model” wording.
+ */
+export function buildContentPolicyDialog(infringementCount = 0, { conclusive = false } = {}) {
+  if (conclusive) {
+    return {
+      title: 'Photo not allowed',
+      message:
+        'This photo has been blocked for violation of our content rules. Please upload a different photo that follows our guidelines. Repeated violations may limit your account.',
+      confirmLabel: 'Got it',
+      hideCancel: true,
+    };
+  }
+
   let message =
     "This photo was rejected by the model, so we couldn't create an image. Rejections happen for all sorts of reasons — please try a different photo.";
 
